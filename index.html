@@ -248,7 +248,17 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 .snap-dish{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
 .sd-row{display:flex;gap:10px;align-items:end}
 .sd-row label{width:100px;flex:none}
-.sd-macros{flex:1;min-width:0;font-size:14px;font-variant-numeric:tabular-nums;padding-bottom:11px}
+.sd-row .icon{margin-left:auto;margin-bottom:3px}
+.sd-macros{min-width:0;font-size:14px;font-variant-numeric:tabular-nums}
+.basis-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.basis-row .seg{height:36px}
+.ing{display:grid;grid-template-columns:minmax(0,1fr) 84px 48px 36px;gap:8px;align-items:end;padding:9px 0;border-top:1px solid var(--line)}
+.ing-name{display:grid;align-self:center;min-width:0}
+.ing-name b{font-weight:600;overflow-wrap:anywhere}
+.ing-name .sub{font-size:12px;color:var(--muted)}
+.ing-kc{font-family:var(--display);font-weight:800;font-size:18px;padding-bottom:10px;text-align:right;font-variant-numeric:tabular-nums}
+.ing-manual{display:grid;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.warn-list{display:grid;gap:8px}
 .sd-macros b{font-family:var(--display);font-size:20px;font-weight:800}
 .sd-meta{font-size:13px;color:var(--muted)}
 .tag-low{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--warn-soft);color:var(--warn);margin-left:4px}
@@ -399,17 +409,22 @@ input[type="number"]{font-variant-numeric:tabular-nums}
         <label for="fMeal">Meal<select id="fMeal">
           <option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack">Snack</option>
         </select></label>
-        <label for="fName" class="f-name">Food<input id="fName" list="foodList" placeholder="e.g. Chicken breast" required maxlength="80"></label>
-        <label for="fServing">Serving<input id="fServing" placeholder="100 g" maxlength="30"></label>
-        <label for="fQty">Servings<input id="fQty" type="number" inputmode="decimal" step="any" min="0" value="1"></label>
+        <label for="fName" class="f-name">Food<input id="fName" list="dishList" placeholder="e.g. Chicken breast" required maxlength="80"></label>
+        <label for="fServing" id="fServingWrap">Serving<input id="fServing" placeholder="1 bowl" maxlength="30"></label>
+        <label for="fQty"><span id="fQtyLabel">Servings</span><input id="fQty" type="number" inputmode="decimal" step="any" min="0" value="1"></label>
       </div>
+      <div class="basis-row"><span class="hint">Numbers below are</span>
+        <div class="seg" role="group" aria-label="Numbers are per">
+          <button type="button" data-basis="serving" aria-pressed="true">Per serving</button>
+          <button type="button" data-basis="100g" aria-pressed="false">Per 100 g</button>
+        </div></div>
       <div class="grid g-macros">
         <label for="fKcal">kcal<input id="fKcal" type="number" inputmode="decimal" step="any" min="0" placeholder="auto"></label>
         <label for="fP"><span><i class="dot p"></i>Protein g</span><input id="fP" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></label>
         <label for="fC"><span><i class="dot c"></i>Carbs g</span><input id="fC" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></label>
         <label for="fF"><span><i class="dot f"></i>Fat g</span><input id="fF" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></label>
       </div>
-      <p class="hint">Numbers are per serving. Leave kcal empty and it's worked out from the macros (4 / 4 / 9 per gram).</p>
+      <p class="hint" id="fHint">Most accurate: switch to per 100 g, copy the label (or a search result) and weigh what you eat. Leave kcal empty to work it out from the macros (4 / 4 / 9 per gram).</p>
       <p class="f-total" id="fTotal" hidden></p>
       <div class="form-foot">
         <label class="check" for="fSave"><input type="checkbox" id="fSave"> Save to My foods</label>
@@ -422,6 +437,7 @@ input[type="number"]{font-variant-numeric:tabular-nums}
         <button type="button" data-qt="recent" aria-pressed="true">Recent</button>
         <button type="button" data-qt="foods" aria-pressed="false">My foods</button>
         <button type="button" data-qt="meals" aria-pressed="false">Saved meals</button>
+        <button type="button" data-qt="recipes" aria-pressed="false">Recipes</button>
       </div>
       <div id="quickFoods" class="chips"></div>
     </div>
@@ -529,6 +545,12 @@ input[type="number"]{font-variant-numeric:tabular-nums}
   <div class="ob-inner">
     <div class="ob-top"><div class="brand">Fuel <span>&amp;</span> Iron</div><div class="ob-steps" id="obSteps" aria-hidden="true"></div></div>
     <form id="obForm" class="ob-body" autocomplete="off" novalidate></form>
+  </div>
+</div>
+<div id="recipe" class="onboard" role="dialog" aria-modal="true" aria-labelledby="recTitle" hidden>
+  <div class="ob-inner">
+    <div class="ob-top"><div class="brand">Fuel <span>&amp;</span> Iron</div></div>
+    <div id="recBody" class="ob-body"></div>
   </div>
 </div>
 <div id="sheet" class="sheet-back" hidden><div class="sheet" id="sheetBox" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
@@ -677,18 +699,33 @@ function confirmAdd(items,{date=S.date,title='Add to your log?',yes='Yes, add it
     const after={kcal:before.kcal+add.kcal-rem.kcal,p:before.p+add.p-rem.p}, goal=num(S.goals.kcal);
     const when=date===today()?'today':fmtDate(date,{weekday:'long',day:'numeric',month:'short'});
     const meals=[...new Set(items.map(i=>MEALS.find(m=>m[0]===(i.meal||'snack'))[1].toLowerCase()))].join(' and ');
-    const zero=items.some(i=>!num(i.kcal));
+    const warns=accuracyChecks(items);
     $('sheetBox').innerHTML=`<h2 id="sheetTitle">${esc(title)}</h2>
       <p class="hint">Check the amounts before saving. ${items.length>1?'These go':'This goes'} into <b>${esc(meals)}</b>, ${esc(when)}.</p>
       <div>${items.map(i=>{const q=num(i.qty);return `<div class="sheet-item"><b>${esc(i.name)}</b><span class="kc">${fmt(num(i.kcal)*q)}<small> kcal</small></span>
         <span class="fmeta">${q!==1?`${r1(q)} × `:''}${esc(i.serving||'1 serving')} · <span class="mp">P</span> ${fmt(num(i.p)*q)} g · <span class="mc">C</span> ${fmt(num(i.c)*q)} g · <span class="mf">F</span> ${fmt(num(i.f)*q)} g</span></div>`}).join('')}</div>
       ${items.length>1?`<div class="sheet-sum"><span>Together</span><b>${fmt(add.kcal)} kcal · ${fmt(add.p)} g protein</b></div>`:''}
       <div class="sheet-sum${goal&&after.kcal>goal?' over':''}"><span>Your day after this</span><b>${fmt(after.kcal)}${goal?` / ${fmt(goal)}`:''} kcal · ${fmt(after.p)} g protein</b></div>
-      ${zero?'<p class="snap-msg err">One item has 0 kcal. Go back and check the numbers if that is not right.</p>':''}
+      ${warns.length?`<div class="warn-list">${warns.map(w=>`<p class="ob-note${w.soft?'':' warn'}">${esc(w.text)}</p>`).join('')}</div>`:''}
       <div class="sheet-actions"><button type="button" class="btn" data-sheet="no">Go back</button><button type="button" class="btn primary" data-sheet="yes">${esc(yes)}</button></div>`;
     $('sheet').hidden=false; document.documentElement.style.overflow='hidden';
     setTimeout(()=>{const b=$('sheetBox').querySelector('[data-sheet="yes"]'); if(b) b.focus()},60);
   });
+}
+// sanity checks that catch typos and unlikely amounts before they reach the log
+function accuracyChecks(items){
+  const out=[], alcohol=/beer|wine|vodka|whisk|rum\b|gin\b|cider|tequila|spirit|cocktail|alcohol/i;
+  for(const i of items){
+    const q=num(i.qty), k=num(i.kcal)*q, mk=(num(i.p)*4+num(i.c)*4+num(i.f)*9)*q;
+    if(!num(i.kcal)) out.push({text:`${i.name} has 0 kcal. Go back and check the numbers if that isn't right.`});
+    else if(k>60&&mk===0) out.push({text:`${i.name} has calories but no protein, carbs or fat. Add the macros so your protein total is right.`});
+    else if(k>60&&!alcohol.test(i.name)&&Math.abs(mk-k)/k>0.3) out.push({text:`${i.name}: the calories (${fmt(k)}) and macros (about ${fmt(mk)} kcal) don't match. It is often a typo, worth a quick check.`});
+    if(k>1500) out.push({text:`${i.name} is ${fmt(k)} kcal on its own. Make sure the amount is right.`});
+    if(!i.grams&&q>5) out.push({text:`${r1(q)} servings of ${i.name} is a lot. Check the amount.`});
+    if(i.grams&&i.grams>1500) out.push({text:`${fmt(i.grams)} g of ${i.name} is a lot. Check the weight.`});
+  }
+  if(items.some(i=>i.src==='local'||i.src==='ai')) out.push({soft:true,text:'Some values are typical estimates. For the best accuracy, weigh your portion and use a label, a barcode scan or a USDA search result.'});
+  return out;
 }
 function closeSheet(ok){
   $('sheet').hidden=true; document.documentElement.style.overflow=S.ob?'hidden':'';
@@ -816,6 +853,12 @@ function renderQuickFoods(){
     const list=recentFoods();
     el.innerHTML=list.length?list.map(({f,n},i)=>`<button type="button" class="chip-btn" data-recent="${i}">${esc(f.name)} <small>${num(f.qty)!==1?r1(num(f.qty))+' × ':''}${fmt(num(f.kcal)*num(f.qty))} kcal${n>1?` · ×${n}`:''}</small></button>`).join('')
       :'<p class="empty">Foods you log show up here, most recent first, so your usual foods are always one tap away.</p>';
+    return;
+  }
+  if(t==='recipes'){
+    const recs=S.foods.filter(f=>f.recipe&&f.per100);
+    el.innerHTML=`<button type="button" class="chip-btn routine" data-new-recipe>+ New recipe</button>`+recs.map(f=>`<button type="button" class="chip-btn" data-food="${esc(f.id)}">${esc(f.name)} <small>${fmt(num(f.kcal))} kcal / serving · ${fmt(f.per100.kcal)} / 100 g</small></button>`).join('')
+      +(recs.length?'':'<p class="empty" style="width:100%">For home cooking: add the ingredients by weight once, then log your portion by weighing it. It is the most accurate way to track meals you make yourself.</p>');
     return;
   }
   if(t==='meals'){
@@ -1044,7 +1087,7 @@ function renderGoals(){
   $('libFoodsCount').textContent=S.foods.length?`${S.foods.length} saved`:'';
   $('libFoods').innerHTML=S.foods.length?[...S.foods].sort((a,b)=>a.name.localeCompare(b.name)).map(f=>`<div class="lib-row"><div><div class="fname">${esc(f.name)}</div>
       <div class="fmeta">${f.serving?esc(f.serving)+' · ':''}${fmt(num(f.kcal))} kcal · <span class="mp">P</span> ${r1(num(f.p))} · <span class="mc">C</span> ${r1(num(f.c))} · <span class="mf">F</span> ${r1(num(f.f))}</div></div>
-      <button type="button" class="icon danger" data-del-lib-food="${esc(f.id)}" aria-label="Delete ${esc(f.name)} from My foods">&times;</button></div>`).join('')
+      <span class="btns">${f.recipe?`<button type="button" class="link" data-edit-recipe="${esc(f.id)}">Edit</button>`:''}<button type="button" class="icon danger" data-del-lib-food="${esc(f.id)}" aria-label="Delete ${esc(f.name)} from My foods">&times;</button></span></div>`).join('')
     :'<p class="empty">No saved foods yet.</p>';
   $('libRtCount').textContent=S.routines.length?`${S.routines.length} saved`:'';
   $('libRoutines').innerHTML=S.routines.length?S.routines.map(r=>`<div class="lib-row"><div><div class="fname">${esc(r.name)}</div>
@@ -1081,9 +1124,39 @@ const fEls=['fMeal','fName','fServing','fQty','fKcal','fP','fC','fF'].reduce((o,
 fEls.fMeal.value=defaultMeal();
 function autoKcal(){const k=r0(num(fEls.fP.value)*4+num(fEls.fC.value)*4+num(fEls.fF.value)*9);fEls.fKcal.placeholder=k?`≈ ${k}`:'auto'}
 ['fP','fC','fF'].forEach(id=>fEls[id].addEventListener('input',autoKcal));
+// "per serving" vs "per 100 g": per 100 g + grams eaten is the accurate way
+S.basis='serving'; try{if(localStorage.getItem('fuel-iron.basis')==='100g') S.basis='100g'}catch(e){}
+function setBasis(b,remember){
+  S.basis=b;
+  document.querySelectorAll('[data-basis]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.basis===b)));
+  $('fServingWrap').hidden=b==='100g';
+  $('fQtyLabel').textContent=b==='100g'?'Amount eaten (g)':'Servings';
+  fEls.fQty.step=b==='100g'?'1':'any';
+  if(remember) try{localStorage.setItem('fuel-iron.basis',b)}catch(e){}
+  renderFormTotal();
+}
+document.querySelector('.basis-row .seg').addEventListener('click',e=>{
+  const b=e.target.closest('[data-basis]'); if(!b||b.dataset.basis===S.basis) return;
+  // switching keeps the typed numbers but changes what they mean; reset the amount to a sensible default
+  fEls.fQty.value=b.dataset.basis==='100g'?100:1;
+  setBasis(b.dataset.basis,true);
+});
+function fillFormFrom(m){
+  if(m.per100){
+    setBasis('100g'); fEls.fServing.value='';
+    fEls.fKcal.value=r1(m.per100.kcal); fEls.fP.value=r1(m.per100.p); fEls.fC.value=r1(m.per100.c); fEls.fF.value=r1(m.per100.f);
+    fEls.fQty.value=r0(m.grams||m.servingG||100);
+  } else {
+    setBasis('serving'); fEls.fServing.value=m.serving||'';
+    fEls.fKcal.value=m.kcal??''; fEls.fP.value=m.p??''; fEls.fC.value=m.c??''; fEls.fF.value=m.f??'';
+    if(m.qty!=null) fEls.fQty.value=m.qty;
+  }
+  autoKcal(); renderFormTotal();
+}
+setBasis(S.basis);
 fEls.fName.addEventListener('input',()=>{
   const m=S.foods.find(f=>key(f.name)===key(fEls.fName.value))||DISHES.find(f=>key(f.name)===key(fEls.fName.value));
-  if(m && !S.editingFood){fEls.fServing.value=m.serving||'';fEls.fKcal.value=m.kcal??'';fEls.fP.value=m.p??'';fEls.fC.value=m.c??'';fEls.fF.value=m.f??'';autoKcal()}
+  if(m && !S.editingFood) fillFormFrom({...m,qty:undefined});
   renderQuickFoods();
 });
 function resetFoodForm(){
@@ -1097,15 +1170,20 @@ function formEntry(){
   const name=fEls.fName.value.trim(); if(!name) return null;
   const p=r1(num(fEls.fP.value)), c=r1(num(fEls.fC.value)), f=r1(num(fEls.fF.value));
   const kcal = fEls.fKcal.value.trim()===''? r0(p*4+c*4+f*9) : r1(num(fEls.fKcal.value));
+  const base={id:S.editingFood||uid(), meal:fEls.fMeal.value, name};
+  if(S.basis==='100g'){
+    const g=fEls.fQty.value.trim()===''?100:r1(num(fEls.fQty.value))||100, k=g/100;
+    return {...base, serving:`${r1(g)} g`, qty:1, kcal:r0(kcal*k), p:r1(p*k), c:r1(c*k), f:r1(f*k), grams:g, per100:{kcal,p,c,f}};
+  }
   const qty = fEls.fQty.value.trim()===''?1:r1(num(fEls.fQty.value))||1;
-  return {id:S.editingFood||uid(), meal:fEls.fMeal.value, name, serving:fEls.fServing.value.trim(), qty, kcal, p, c, f};
+  return {...base, serving:fEls.fServing.value.trim(), qty, kcal, p, c, f};
 }
 // live "what this adds up to" under the form
 function renderFormTotal(){
   const en=formEntry(), el=$('fTotal');
   if(!en||(!en.kcal&&!en.p&&!en.c&&!en.f)){el.hidden=true;return}
   const q=en.qty;
-  el.innerHTML=`Total${q!==1?` for ${r1(q)} servings`:''}: <b>${fmt(en.kcal*q)}</b> kcal · P ${fmt(en.p*q)} g · C ${fmt(en.c*q)} g · F ${fmt(en.f*q)} g`;
+  el.innerHTML=`Total${en.grams?` for ${fmt(en.grams)} g`:q!==1?` for ${r1(q)} servings`:''}: <b>${fmt(en.kcal*q)}</b> kcal · P ${fmt(en.p*q)} g · C ${fmt(en.c*q)} g · F ${fmt(en.f*q)} g`;
   el.hidden=false;
 }
 $('foodForm').addEventListener('input',renderFormTotal);
@@ -1124,8 +1202,9 @@ $('foodForm').addEventListener('submit',async e=>{
   }
   if($('fSave').checked){
     const item={id:uid(),name:entry.name,serving:entry.serving,kcal:entry.kcal,p:entry.p,c:entry.c,f:entry.f};
+    if(entry.per100){item.per100=entry.per100;item.servingG=entry.grams}
     const i=S.foods.findIndex(x=>key(x.name)===key(entry.name));
-    if(i>=0){item.id=S.foods[i].id;S.foods[i]=item}else S.foods.push(item);
+    if(i>=0){item.id=S.foods[i].id;if(S.foods[i].recipe)item.recipe=S.foods[i].recipe;S.foods[i]=item}else S.foods.push(item);
     save();
   }
   savedToast([entry]);
@@ -1136,16 +1215,25 @@ document.querySelector('.quick-tabs').addEventListener('click',e=>{
   const b=e.target.closest('[data-qt]'); if(!b) return;
   S.quickTab=b.dataset.qt; try{localStorage.setItem('fuel-iron.quickTab',S.quickTab)}catch(err){} renderQuickFoods();
 });
-try{const qt=localStorage.getItem('fuel-iron.quickTab'); if(['recent','foods','meals'].includes(qt)) S.quickTab=qt}catch(e){}
+try{const qt=localStorage.getItem('fuel-iron.quickTab'); if(['recent','foods','meals','recipes'].includes(qt)) S.quickTab=qt}catch(e){}
+function productFromFood(f){return {name:f.name,brand:'',source:f.recipe?'My recipe':'My foods',src:f.recipe?'recipe':'mine',per100:f.per100,servingG:num(f.servingG)||null,servingLabel:f.servingG?`${fmt(f.servingG)} g`:''}}
+// foods with per-100 g values open the amount card so the portion can be weighed
+function openWeighed(f){
+  S.snap={status:'product',product:productFromFood(f),grams:r0(num(f.servingG)||100),prev:null};
+  renderSnap(); $('snapCard').scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>{const g=$('prodG'); if(g){g.focus({preventScroll:true});g.select()}},350);
+}
 function mealName(m){return MEALS.find(x=>x[0]===m)[1].toLowerCase()}
 $('quickFoods').addEventListener('click',async e=>{
   const meal=fEls.fMeal.value;
   const r=e.target.closest('[data-recent]');
   if(r){
     const it=recentFoods()[+r.dataset.recent]; if(!it) return; const f=it.f;
-    await addFoods([{id:uid(),meal,name:f.name,serving:f.serving||'',qty:num(f.qty)||1,kcal:num(f.kcal),p:num(f.p),c:num(f.c),f:num(f.f)}]);
+    if(f.per100&&f.grams) return openWeighed({...f,servingG:f.grams});
+    await addFoods([{id:uid(),meal,name:f.name,serving:f.serving||'',qty:num(f.qty)||1,kcal:num(f.kcal),p:num(f.p),c:num(f.c),f:num(f.f),src:f.src}]);
     return;
   }
+  if(e.target.closest('[data-new-recipe]')) return openRecipe();
   const m=e.target.closest('[data-meal]');
   if(m){
     const sm=S.meals.find(x=>x.id===m.dataset.meal); if(!sm) return;
@@ -1154,6 +1242,7 @@ $('quickFoods').addEventListener('click',async e=>{
   }
   const b=e.target.closest('[data-food]'); if(!b) return;
   const f=S.foods.find(x=>x.id===b.dataset.food); if(!f) return;
+  if(f.per100) return openWeighed(f);
   if(await addFoods([{id:uid(),meal,name:f.name,serving:f.serving||'',qty:1,kcal:num(f.kcal),p:num(f.p),c:num(f.c),f:num(f.f)}])&&fEls.fName.value){fEls.fName.value='';renderQuickFoods()}
 });
 $('foodLog').addEventListener('submit',e=>{
@@ -1186,8 +1275,8 @@ $('foodLog').addEventListener('click',e=>{
   if(ed){
     const f=getDay(S.date).foods.find(x=>x.id===ed.dataset.editFood); if(!f) return;
     S.editingFood=f.id;
-    fEls.fMeal.value=f.meal||'snack'; fEls.fName.value=f.name; fEls.fServing.value=f.serving||''; fEls.fQty.value=f.qty??1;
-    fEls.fKcal.value=f.kcal??''; fEls.fP.value=f.p??''; fEls.fC.value=f.c??''; fEls.fF.value=f.f??''; autoKcal();
+    fEls.fMeal.value=f.meal||'snack'; fEls.fName.value=f.name;
+    fillFormFrom(f.per100?f:{...f,qty:f.qty??1});
     $('foodFormTitle').textContent='Edit food'; $('fSubmit').textContent='Save changes'; $('foodCancel').hidden=false;
     $('foodForm').scrollIntoView({behavior:'smooth',block:'start'});
   }
@@ -1276,6 +1365,8 @@ $('goalsForm').addEventListener('submit',e=>{
   S.goalsDirty=false; save(); document.activeElement.blur&&document.activeElement.blur(); toast('Goals saved'); render();
 });
 $('libFoods').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit-recipe]');
+  if(ed){const f=S.foods.find(x=>x.id===ed.dataset.editRecipe); if(f) openRecipe(f); return}
   const b=e.target.closest('[data-del-lib-food]'); if(!b) return;
   const i=S.foods.findIndex(x=>x.id===b.dataset.delLibFood); if(i<0) return;
   const removed=S.foods[i]; S.foods=S.foods.filter((_,j)=>j!==i); save(); render();
@@ -1502,7 +1593,8 @@ function lookupDish(name){
   return all.find(d=>key(d.name)===k)||all.find(d=>key(d.name).includes(k)||k.includes(key(d.name)))||null;
 }
 function dishFrom(d){return {name:String(d.name||'').slice(0,80),serving:String(d.serving||'').slice(0,40),servings:r1(Math.max(0,num(d.servings))||1),
-  kcal:r0(Math.max(0,num(d.kcal))),p:r1(Math.max(0,num(d.protein_g??d.p))),c:r1(Math.max(0,num(d.carbs_g??d.c))),f:r1(Math.max(0,num(d.fat_g??d.f))),conf:d.confidence||''}}
+  kcal:r0(Math.max(0,num(d.kcal))),p:r1(Math.max(0,num(d.protein_g??d.p))),c:r1(Math.max(0,num(d.carbs_g??d.c))),f:r1(Math.max(0,num(d.fat_g??d.f))),conf:d.confidence||'',
+  servingG:num(d.servingG)||gramsIn(d.serving)||null}}
 
 $('snapFile').addEventListener('change',async e=>{
   const file=e.target.files&&e.target.files[0]; e.target.value=''; if(!file) return;
@@ -1582,7 +1674,7 @@ function renderSnap(){
       <div class="sd-row"><label for="prodG">Amount (g)<input id="prodG" type="number" inputmode="decimal" step="any" min="0" value="${esc(s.grams)}"></label><span class="prod-macros" id="prodMacros">${prodMacros(scaleP(p,num(s.grams)))}</span></div>
       <div class="snap-foot">
         <label for="snapMeal">Add to<select id="snapMeal">${mealOpts()}</select></label>
-        <label class="check" for="prodSave"><input type="checkbox" id="prodSave"> Save to My foods for one-tap logging</label>
+        ${p.src==='mine'||p.src==='recipe'?'':'<label class="check" for="prodSave"><input type="checkbox" id="prodSave"> Save to My foods for quick logging</label>'}
         <button type="button" class="btn" data-snap="back">Back</button>
         <button type="button" class="btn primary" data-snap="add-product">Add to log</button>
       </div>`;
@@ -1594,21 +1686,26 @@ function renderSnap(){
     s.dishes.map((d,i)=>`<div class="snap-dish" data-i="${i}">
       <input class="sd-name" aria-label="Dish name" maxlength="80" value="${esc(d.name)}">
       <div class="sd-row"><label>Servings<input class="sd-serv" type="number" inputmode="decimal" step="0.25" min="0" value="${esc(d.servings)}"></label>
-        <span class="sd-macros">${dishMacros(d)}</span><button type="button" class="icon danger" data-sd-del aria-label="Remove ${esc(d.name)}">&times;</button></div>
+        ${d.servingG?`<label>or grams<input class="sd-grams" type="number" inputmode="decimal" step="1" min="0" value="${r0(num(d.servings)*d.servingG)}"></label>`:''}
+        <button type="button" class="icon danger" data-sd-del aria-label="Remove ${esc(d.name)}">&times;</button></div>
+      <span class="sd-macros">${dishMacros(d)}</span>
       <div class="sd-meta">Per serving${d.serving?` (${esc(d.serving)})`:''}: ${fmt(d.kcal)} kcal · P ${r1(d.p)} · C ${r1(d.c)} · F ${r1(d.f)}${d.conf==='low'?'<span class="tag-low">check this</span>':''}</div>
     </div>`).join('')+`
     <div class="snap-foot">
       <label for="snapMeal">Add to<select id="snapMeal">${MEALS.map(([m,l])=>`<option value="${m}"${m===meal?' selected':''}>${l==='Snacks'?'Snack':l}</option>`).join('')}</select></label>
-      <button type="button" class="btn" data-snap="type">Not right? Type it</button>
+      <button type="button" class="btn" data-snap="cancel">Cancel</button>
+      <button type="button" class="btn" data-snap="type">Not right?</button>
       <button type="button" class="btn primary" data-snap="add">Add to log</button>
     </div>`;
 }
 function mealOpts(){const meal=fEls.fMeal.value;return MEALS.map(([m,l])=>`<option value="${m}"${m===meal?' selected':''}>${l==='Snacks'?'Snack':l}</option>`).join('')}
 function scaleP(p,g){const k=(num(g)||0)/100;return {kcal:p.per100.kcal*k,p:p.per100.p*k,c:p.per100.c*k,f:p.per100.f*k}}
 function prodMacros(m){return `<b>${fmt(m.kcal)}</b> kcal · P ${r1(m.p)} · C ${r1(m.c)} · F ${r1(m.f)}`}
+function srcLabel(s){return {usda:'USDA',off:'Open Food Facts',recipe:'My recipe',mine:'My foods'}[s]||'Typical'}
+function gramsIn(s){const m=String(s||'').match(/(\d+(?:\.\d+)?)\s*g\b/i);return m?num(m[1]):null}
 function resultRow(r,i){
   if(r.local) return `<button type="button" class="res-item" data-res="${i}"><b>${esc(r.name)}</b><span class="sub"><span class="src-tag">${r.mine?'My foods':'Typical'}</span>${esc(r.serving||'1 serving')} · P ${r1(num(r.p))}</span><span class="kc">${fmt(num(r.kcal))}<small>kcal / serving</small></span></button>`;
-  return `<button type="button" class="res-item" data-res="${i}"><b>${esc(r.name)}</b><span class="sub"><span class="src-tag">${r.src==='usda'?'USDA':'Open Food Facts'}</span>${r.brand?esc(r.brand)+' · ':''}P ${r1(r.per100.p)} · C ${r1(r.per100.c)} · F ${r1(r.per100.f)}</span><span class="kc">${fmt(r.per100.kcal)}<small>kcal / 100 g</small></span></button>`;
+  return `<button type="button" class="res-item" data-res="${i}"><b>${esc(r.name)}</b><span class="sub"><span class="src-tag">${srcLabel(r.src)}</span>${r.brand?esc(r.brand)+' · ':''}P ${r1(r.per100.p)} · C ${r1(r.per100.c)} · F ${r1(r.per100.f)}</span><span class="kc">${fmt(r.per100.kcal)}<small>kcal / 100 g</small></span></button>`;
 }
 
 // free food databases: Open Food Facts (no key) and USDA FoodData Central (demo or free personal key)
@@ -1655,7 +1752,7 @@ async function usdaSearch(q){
 async function runSearch(q){
   const s=S.snap; s.q=q; s.searching=true; s.results=null; s.err=''; s.notes=[]; renderSnap();
   const words=key(q).split(/\s+/).filter(Boolean), match=n=>words.every(w=>key(n).includes(w));
-  const local=[...S.foods.filter(f=>match(f.name)).map(f=>({...f,local:true,mine:true})),...DISHES.filter(d=>match(d.name)).map(d=>({...d,local:true}))].slice(0,6);
+  const local=[...S.foods.filter(f=>match(f.name)).map(f=>f.per100?productFromFood(f):({...f,local:true,mine:true})),...DISHES.filter(d=>match(d.name)).map(d=>({...d,local:true}))].slice(0,6);
   const [u,o]=await Promise.allSettled([usdaSearch(q),offSearch(q)]);
   if(S.snap!==s||s.q!==q) return;
   const notes=[];
@@ -1736,7 +1833,14 @@ $('snapBody').addEventListener('input',e=>{
   const row=e.target.closest('.snap-dish'); if(!row) return;
   const d=s.dishes[+row.dataset.i]; if(!d) return;
   if(e.target.classList.contains('sd-name')) d.name=e.target.value;
-  if(e.target.classList.contains('sd-serv')){d.servings=num(e.target.value);row.querySelector('.sd-macros').innerHTML=dishMacros(d)}
+  if(e.target.classList.contains('sd-serv')){
+    d.servings=num(e.target.value); row.querySelector('.sd-macros').innerHTML=dishMacros(d);
+    const gi=row.querySelector('.sd-grams'); if(gi) gi.value=r0(d.servings*d.servingG);
+  }
+  if(e.target.classList.contains('sd-grams')&&d.servingG){
+    d.servings=Math.round(num(e.target.value)/d.servingG*100)/100; row.querySelector('.sd-macros').innerHTML=dishMacros(d);
+    row.querySelector('.sd-serv').value=r1(d.servings);
+  }
 });
 $('snapBody').addEventListener('keydown',e=>{
   if(e.key!=='Enter') return;
@@ -1767,12 +1871,12 @@ $('snapBody').addEventListener('click',e=>{
   if(act0&&act0.snap==='back'){if(s.prev==='search'||s.prev==='barcode'){s.status=s.prev;s.reading=false;s.err=s.prev==='barcode'?'':s.err;renderSnap()}else{S.snap=null;renderSnap()} return}
   if(act0&&act0.snap==='add-product'){
     const p=s.product, g=num(s.grams); if(!(g>0)){toast('Enter an amount in grams.');return}
-    const m=scaleP(p,g), meal=$('snapMeal').value, saveIt=$('prodSave').checked;
-    const entry={id:uid(),meal,name:p.name.slice(0,80),serving:`${r1(g)} g`,qty:1,kcal:r0(m.kcal),p:r1(m.p),c:r1(m.c),f:r1(m.f),src:p.src};
+    const m=scaleP(p,g), meal=$('snapMeal').value, saveIt=!!($('prodSave')&&$('prodSave').checked);
+    const entry={id:uid(),meal,name:p.name.slice(0,80),serving:`${r1(g)} g`,qty:1,kcal:r0(m.kcal),p:r1(m.p),c:r1(m.c),f:r1(m.f),grams:r1(g),per100:p.per100,src:p.src};
     addFoods([entry],{prep:items=>{
       if(s.thumb) items[0].photo=storePhoto(s.thumb);
       if(saveIt){
-        const item={id:uid(),name:entry.name,serving:entry.serving,kcal:entry.kcal,p:entry.p,c:entry.c,f:entry.f};
+        const item={id:uid(),name:entry.name,serving:entry.serving,kcal:entry.kcal,p:entry.p,c:entry.c,f:entry.f,per100:p.per100,servingG:r1(g)};
         const i=S.foods.findIndex(x=>key(x.name)===key(item.name)); if(i>=0){item.id=S.foods[i].id;S.foods[i]=item}else S.foods.push(item);
       }
     }}).then(ok=>{if(ok&&S.snap===s){S.snap=null;renderSnap()}});
@@ -1798,7 +1902,7 @@ $('snapBody').addEventListener('click',e=>{
     const meal=$('snapMeal').value;
     const items=s.dishes.filter(d=>d.name.trim()&&num(d.servings)>0);
     if(!items.length){toast('Set at least one dish with servings above 0.');return}
-    const entries=items.map(d=>({id:uid(),meal,name:d.name.trim(),serving:d.serving,qty:r1(num(d.servings)),kcal:d.kcal,p:d.p,c:d.c,f:d.f,src:s.source}));
+    const entries=items.map(d=>({id:uid(),meal,name:d.name.trim(),serving:d.serving,qty:Math.round(num(d.servings)*100)/100,kcal:d.kcal,p:d.p,c:d.c,f:d.f,src:s.source}));
     addFoods(entries,{prep:list=>{const photo=s.thumb?storePhoto(s.thumb):null; if(photo) list.forEach(x=>x.photo=photo)}})
       .then(ok=>{if(ok&&S.snap===s){S.snap=null;renderSnap()}});
   }
@@ -1821,6 +1925,133 @@ $('aiForm').addEventListener('submit',e=>{
   loadSdk().catch(()=>{});
 });
 $('aiRemove').addEventListener('click',()=>{try{localStorage.removeItem(AI_KEY)}catch(e){} renderAiSettings(); renderSnap(); toast('Key removed. Photo recognition is off.')});
+
+/* ---------- recipes: ingredients by weight → a per-100 g food you weigh portions of ---------- */
+function openRecipe(food){
+  const r=food&&food.recipe;
+  S.rec={id:food?food.id:null,name:food?food.name:'',ings:r?clone(r.ingredients):[],cookedG:r&&r.cookedG?r.cookedG:'',servings:r?r.servings:1,
+    q:'',results:null,searching:false,notes:[],manual:false,err:''};
+  $('recipe').hidden=false; document.documentElement.style.overflow='hidden'; renderRecipe(); $('recipe').scrollTop=0;
+}
+function closeRecipe(){S.rec=null;$('recipe').hidden=true;document.documentElement.style.overflow=''}
+function recTotals(){
+  const t={kcal:0,p:0,c:0,f:0,g:0};
+  for(const i of S.rec.ings){const k=num(i.grams)/100;t.kcal+=i.per100.kcal*k;t.p+=i.per100.p*k;t.c+=i.per100.c*k;t.f+=i.per100.f*k;t.g+=num(i.grams)}
+  return t;
+}
+function recSummary(){
+  const r=S.rec,t=recTotals();
+  if(!r.ings.length) return '<p class="empty">Totals show here once you add ingredients.</p>';
+  const cooked=num(r.cookedG)||t.g, sv=Math.max(1,num(r.servings)||1), k=cooked?100/cooked:0;
+  return `<div class="res-row"><div class="k">Whole recipe<small>${fmt(t.g)} g raw${num(r.cookedG)?` · ${fmt(cooked)} g cooked`:''}</small></div><div class="v">${fmt(t.kcal)}<small>kcal</small></div></div>
+    <div class="res-row hero"><div class="k">Per serving<small>${r1(sv)} servings, about ${fmt(cooked/sv)} g each · P ${fmt(t.p/sv)} · C ${fmt(t.c/sv)} · F ${fmt(t.f/sv)}</small></div><div class="v">${fmt(t.kcal/sv)}<small>kcal</small></div></div>
+    <div class="res-row"><div class="k">Per 100 g ${num(r.cookedG)?'cooked':'(raw total)'}<small>P ${r1(t.p*k)} · C ${r1(t.c*k)} · F ${r1(t.f*k)}</small></div><div class="v">${fmt(t.kcal*k)}<small>kcal</small></div></div>`;
+}
+function ingRow(i,ix){
+  return `<div class="ing" data-ing="${ix}"><div class="ing-name"><b>${esc(i.name)}</b><span class="sub">${fmt(i.per100.kcal)} kcal / 100 g${i.tag?' · '+esc(i.tag):''}</span></div>
+    <label>Grams<input class="ing-grams" type="number" inputmode="decimal" step="any" min="0" value="${esc(i.grams)}" aria-label="Grams of ${esc(i.name)}"></label>
+    <span class="ing-kc">${fmt(i.per100.kcal*num(i.grams)/100)}</span>
+    <button type="button" class="icon danger" data-ing-del aria-label="Remove ${esc(i.name)}">&times;</button></div>`;
+}
+function renderRecipe(){
+  const r=S.rec, t=recTotals();
+  $('recBody').innerHTML=`<h1 id="recTitle">${r.id?'Edit recipe':'New recipe'}</h1>
+    <p class="ob-lead">Add each ingredient by weight, including oil and sauces. Fuel &amp; Iron works out the calories per serving and per 100 g, so you can weigh your plate and log exactly what you eat.</p>
+    <label for="recName">Recipe name<input id="recName" maxlength="60" placeholder="e.g. Chicken and rice meal prep" value="${esc(r.name)}"></label>
+    <div class="card">
+      <div class="sec-head"><h3>Ingredients</h3><span class="sub">${r.ings.length?`${fmt(t.g)} g · ${fmt(t.kcal)} kcal`:''}</span></div>
+      <div>${r.ings.length?r.ings.map(ingRow).join(''):'<p class="empty">No ingredients yet. Search below to add the first one. Raw weights are usually most accurate.</p>'}</div>
+      <form class="search-row" data-rec-search><input id="recQ" type="search" enterkeyhint="search" maxlength="80" placeholder="Add ingredient, e.g. chicken breast raw" aria-label="Search ingredients" value="${esc(r.q)}"><button class="btn" type="submit">Search</button></form>
+      ${r.searching?'<p class="hint"><span class="pulse"></span>Searching…</p>':''}
+      ${r.results?(r.results.length?`<div class="results">${r.results.map((x,ix)=>`<button type="button" class="res-item" data-rec-res="${ix}"><b>${esc(x.name)}</b><span class="sub"><span class="src-tag">${esc(x.tag)}</span>${x.brand?esc(x.brand)+' · ':''}P ${r1(x.per100.p)} · C ${r1(x.per100.c)} · F ${r1(x.per100.f)}</span><span class="kc">${fmt(x.per100.kcal)}<small>kcal / 100 g</small></span></button>`).join('')}</div>`:'<p class="empty">No matches. Try other words, or enter it yourself.</p>'):''}
+      ${r.notes.length?`<p class="hint">${r.notes.map(esc).join(' ')}</p>`:''}
+      ${r.manual?`<form class="ing-manual" data-rec-manual>
+          <label for="imName">Ingredient<input id="imName" maxlength="60" placeholder="e.g. Olive oil"></label>
+          <div class="grid g-macros">
+            <label for="imK">kcal / 100 g<input id="imK" type="number" inputmode="decimal" step="any" min="0"></label>
+            <label for="imP">Protein / 100 g<input id="imP" type="number" inputmode="decimal" step="any" min="0"></label>
+            <label for="imC">Carbs / 100 g<input id="imC" type="number" inputmode="decimal" step="any" min="0"></label>
+            <label for="imF">Fat / 100 g<input id="imF" type="number" inputmode="decimal" step="any" min="0"></label>
+          </div>
+          <label for="imG">Grams used<input id="imG" type="number" inputmode="decimal" step="any" min="0" value="100"></label>
+          <div class="btns"><button type="button" class="btn" data-rec="manual-cancel">Cancel</button><button type="submit" class="btn primary">Add ingredient</button></div>
+        </form>`:'<button type="button" class="link" data-rec="manual">Enter an ingredient yourself</button>'}
+    </div>
+    <div class="fields">
+      <label for="recCooked">Cooked weight (g)<input id="recCooked" type="number" inputmode="decimal" step="any" min="0" placeholder="${t.g?fmt(t.g)+' = raw total':'optional'}" value="${esc(r.cookedG)}"></label>
+      <label for="recServ">Servings it makes<input id="recServ" type="number" inputmode="decimal" step="any" min="1" value="${esc(r.servings)}"></label>
+    </div>
+    <p class="hint">Cooking changes weight (rice and pasta gain water, meat loses it). For accurate portions, weigh the whole finished dish without the pot, enter it as cooked weight, then weigh your plate each time you log.</p>
+    <div class="card res" id="recSum">${recSummary()}</div>
+    ${r.err?`<p class="ob-err" role="alert">${esc(r.err)}</p>`:''}
+    <div class="ob-actions"><button type="button" class="btn" data-rec="cancel">Cancel</button><button type="button" class="btn primary" data-rec="save">Save recipe</button></div>`;
+}
+async function recSearch(q){
+  const r=S.rec; r.q=q; r.searching=true; r.results=null; r.notes=[]; renderRecipe();
+  const words=key(q).split(/\s+/).filter(Boolean), match=n=>words.every(w=>key(n).includes(w));
+  const local=[...S.foods.filter(f=>f.per100&&match(f.name)).map(f=>({name:f.name,per100:f.per100,servingG:f.servingG,tag:f.recipe?'My recipe':'My foods'})),
+    ...DISHES.filter(d=>match(d.name)&&gramsIn(d.serving)).map(d=>{const g=gramsIn(d.serving);return {name:d.name,per100:{kcal:d.kcal/g*100,p:d.p/g*100,c:d.c/g*100,f:d.f/g*100},servingG:g,tag:'Typical'}})].slice(0,6);
+  const [u,o]=await Promise.allSettled([usdaSearch(q),offSearch(q)]);
+  if(S.rec!==r||r.q!==q) return;
+  if(u.status==='rejected') r.notes.push(u.reason&&u.reason.status===429?'USDA search limit reached for now. Add a free key in Goals → Food search.':'USDA search is unavailable right now.');
+  if(o.status==='rejected') r.notes.push('Open Food Facts is unavailable right now.');
+  r.results=[...local,...(u.status==='fulfilled'?u.value:[]).map(x=>({...x,tag:'USDA'})),...(o.status==='fulfilled'?o.value:[]).map(x=>({...x,tag:'Open Food Facts'}))];
+  r.searching=false; renderRecipe();
+}
+$('recBody').addEventListener('input',e=>{
+  const r=S.rec; if(!r) return;
+  const id=e.target.id;
+  if(id==='recName') r.name=e.target.value;
+  if(id==='recQ') r.q=e.target.value;
+  if(id==='recCooked') r.cookedG=e.target.value;
+  if(id==='recServ') r.servings=e.target.value;
+  const row=e.target.closest('[data-ing]');
+  if(row&&e.target.classList.contains('ing-grams')){const i=r.ings[+row.dataset.ing]; i.grams=e.target.value; row.querySelector('.ing-kc').textContent=fmt(i.per100.kcal*num(i.grams)/100)}
+  if(row||id==='recCooked'||id==='recServ') $('recSum').innerHTML=recSummary();
+});
+$('recBody').addEventListener('submit',e=>{
+  e.preventDefault(); const r=S.rec;
+  if(e.target.closest('[data-rec-search]')){const q=$('recQ').value.trim(); if(q.length<2){toast('Type at least 2 letters.');return} $('recQ').blur(); recSearch(q); return}
+  if(e.target.closest('[data-rec-manual]')){
+    const name=$('imName').value.trim(), kc=num($('imK').value), p=num($('imP').value), c=num($('imC').value), f=num($('imF').value), g=num($('imG').value);
+    if(!name){$('imName').focus();return}
+    if(!(g>0)){toast('Enter how many grams you used.');return}
+    r.ings.push({name:name.slice(0,60),grams:r1(g),per100:{kcal:kc||r1(p*4+c*4+f*9),p,c,f},tag:'Entered'});
+    r.manual=false; r.err=''; renderRecipe();
+  }
+});
+$('recBody').addEventListener('click',e=>{
+  const r=S.rec; if(!r) return;
+  const res=e.target.closest('[data-rec-res]');
+  if(res){
+    const x=r.results[+res.dataset.recRes]; if(!x) return;
+    r.ings.push({name:x.name.slice(0,60),grams:r0(num(x.servingG)||100),per100:{kcal:r1(x.per100.kcal),p:r1(x.per100.p),c:r1(x.per100.c),f:r1(x.per100.f)},tag:x.tag});
+    r.results=null; r.q=''; r.notes=[]; r.err=''; renderRecipe();
+    const inputs=$('recBody').querySelectorAll('.ing-grams'); const last=inputs[inputs.length-1]; if(last){last.focus();last.select()}
+    return;
+  }
+  const del=e.target.closest('[data-ing-del]');
+  if(del){r.ings.splice(+del.closest('[data-ing]').dataset.ing,1); renderRecipe(); return}
+  const b=e.target.closest('[data-rec]'); if(!b) return;
+  const act=b.dataset.rec;
+  if(act==='manual'){r.manual=true;renderRecipe();$('imName').focus();return}
+  if(act==='manual-cancel'){r.manual=false;renderRecipe();return}
+  if(act==='cancel'){closeRecipe();return}
+  if(act==='save'){
+    const name=r.name.trim(), t=recTotals();
+    if(!name){r.err='Give the recipe a name.';renderRecipe();$('recName').focus();return}
+    if(!r.ings.length||!(t.g>0)){r.err='Add at least one ingredient with its weight.';renderRecipe();return}
+    const cooked=num(r.cookedG)||t.g, sv=Math.max(1,num(r.servings)||1), k=100/cooked, servingG=r1(cooked/sv);
+    const food={id:r.id||uid(),name:name.slice(0,60),src:'recipe',
+      per100:{kcal:r1(t.kcal*k),p:r1(t.p*k),c:r1(t.c*k),f:r1(t.f*k)},servingG,serving:`1 serving (${fmt(servingG)} g)`,
+      kcal:r0(t.kcal/sv),p:r1(t.p/sv),c:r1(t.c/sv),f:r1(t.f/sv),
+      recipe:{ingredients:r.ings.map(i=>({name:i.name,grams:r1(num(i.grams)),per100:i.per100,tag:i.tag||''})),cookedG:num(r.cookedG)||null,servings:sv}};
+    const i=S.foods.findIndex(x=>x.id===food.id||key(x.name)===key(food.name));
+    if(i>=0){food.id=S.foods[i].id;S.foods[i]=food}else S.foods.push(food);
+    save(); closeRecipe(); S.quickTab='recipes'; render();
+    toast(`Saved ${food.name}: ${fmt(food.kcal)} kcal per serving, ${fmt(food.per100.kcal)} per 100 g`);
+  }
+});
 
 /* ---------- first-run setup: profile, BMI and goal plan ---------- */
 const ACT=[
