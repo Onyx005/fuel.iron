@@ -65,8 +65,6 @@ button{font-family:inherit;touch-action:manipulation}
   background:var(--bg);border-bottom:1px solid transparent;transition:border-color .2s ease}
 .topbar.scrolled{border-bottom-color:var(--line)}
 .screen-title{font-family:var(--display);font-weight:800;font-size:28px;line-height:1;text-transform:uppercase;letter-spacing:.02em;margin:0 auto 0 0}
-.panel.enter{animation:screenIn .24s cubic-bezier(.2,.8,.2,1)}
-@keyframes screenIn{from{transform:translateX(14px)}to{transform:none}}
 .brand{font-family:var(--display);font-weight:800;font-size:23px;letter-spacing:.02em;text-transform:uppercase;line-height:1;margin-right:auto;white-space:nowrap}
 .brand span{color:var(--accent)}
 .datenav{display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:8px;height:36px;padding:1px}
@@ -376,10 +374,7 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 @media (max-width:360px){.ring{width:116px;height:116px}.ring .big{font-size:28px}.sum-top{gap:12px}}
 
 /* Motion: screens, cards, tabs */
-.panel.enter > *, .summary.enter{animation:cardIn .45s cubic-bezier(.2,.8,.2,1) both}
-.panel.enter > *:nth-child(2){animation-delay:.05s}.panel.enter > *:nth-child(3){animation-delay:.1s}
-.panel.enter > *:nth-child(4){animation-delay:.15s}.panel.enter > *:nth-child(5){animation-delay:.2s}.panel.enter > *:nth-child(n+6){animation-delay:.25s}
-@keyframes cardIn{from{transform:translateY(14px)}to{transform:none}}
+/* screen changes use the stack-and-deal card animation in the script (stackCards / gatherCards) */
 .tabs button[aria-selected="true"] svg{animation:tabPop .45s cubic-bezier(.3,1.7,.5,1)}
 @keyframes tabPop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 .streak svg{animation:flick 2.4s ease-in-out infinite}
@@ -1443,16 +1438,68 @@ $('libMeals').addEventListener('click',e=>{
 });
 
 /* ---------- events ---------- */
-// tab bar: each screen keeps its own scroll position and slides in
-const tabScroll={};
-document.querySelector('.tabs').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-tab]'); if(!b) return;
+/* ---------- stack-and-deal screen transition ----------
+   Leaving: the visible cards gather into a pile under the top card.
+   Arriving: the cards start piled behind the top card (smaller, peeking out) and deal down into place. */
+let deckAnims=[];
+const PEEK=11, SHRINK=0.045, MAXDEPTH=4;
+function deckCards(list){
+  const vh=window.innerHeight;
+  return list.filter(el=>el&&!el.hidden&&el.offsetHeight>0).filter(el=>{const r=el.getBoundingClientRect();return r.top<vh+40&&r.bottom>-40}).slice(0,7);
+}
+function finishDeck(){deckAnims.forEach(a=>{try{a.finish()}catch(e){}}); deckAnims=[]}
+function stackCards(cardsIn){
+  if(reduceMotion()) return;
+  const cards=deckCards(cardsIn); if(!cards.length||!cards[0].animate) return;
+  const top0=cards[0].getBoundingClientRect().top;
+  cards.forEach((el,i)=>{
+    const d=Math.min(i,MAXDEPTH), dy=top0-el.getBoundingClientRect().top+d*PEEK, s=1-d*SHRINK, tilt=i?(i%2?-1.2:1.2):0;
+    el.style.position='relative'; el.style.zIndex=String(60-i);
+    const a=el.animate([
+      {transform:`translateY(${dy}px) scale(${s}) rotate(${tilt}deg)`},
+      {transform:`translateY(${i?-5:-3}px) scale(1.005)`,offset:.78},
+      {transform:'none'}
+    ],{duration:i?520+i*25:380,delay:i?90+i*60:0,easing:'cubic-bezier(.2,.85,.25,1)',fill:'backwards'});
+    deckAnims.push(a);
+    const done=()=>{el.style.zIndex='';el.style.position=''};
+    a.finished.then(done,done);
+  });
+  setTimeout(finishDeck,1600); // make sure every card lands, even if frames were skipped
+}
+function gatherCards(cardsIn){
+  return new Promise(res=>{
+    if(reduceMotion()) return res([]);
+    const cards=deckCards(cardsIn); if(!cards.length||!cards[0].animate) return res([]);
+    const top0=cards[0].getBoundingClientRect().top, anims=[];
+    cards.forEach((el,i)=>{
+      const d=Math.min(i,MAXDEPTH);
+      el.style.position='relative'; el.style.zIndex=String(60-i);
+      anims.push(el.animate([{transform:'none',opacity:1},{transform:`translateY(${top0-el.getBoundingClientRect().top+d*PEEK}px) scale(${(1-d*SHRINK)*(i?1:.97)})`,opacity:i>MAXDEPTH?0:1}],
+        {duration:200,easing:'cubic-bezier(.5,0,.75,.4)',fill:'forwards'}));
+    });
+    setTimeout(()=>res({anims,cards}),205);
+  });
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden) finishDeck()});
+
+// tab bar: each screen keeps its own scroll position; cards stack away and deal in
+const tabScroll={}; let switching=false;
+const isDay=t=>t==='food'||t==='train';
+document.querySelector('.tabs').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-tab]'); if(!b||switching) return;
   if(b.dataset.tab===S.tab){window.scrollTo({top:0,behavior:'smooth'});return} // tapping the current tab scrolls to top, like iOS
-  tabScroll[S.tab]=window.scrollY;
-  S.tab=b.dataset.tab; try{localStorage.setItem('fuel-iron.tab',S.tab)}catch(err){}
+  switching=true; finishDeck();
+  const from=S.tab, to=b.dataset.tab, oldPanel=$('panel-'+from);
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b))); // highlight the tab straight away
+  const leaving=(isDay(from)&&!isDay(to)?[$('summary')]:[]).concat([...oldPanel.children]);
+  const out=await gatherCards(leaving);
+  tabScroll[from]=window.scrollY;
+  S.tab=to; try{localStorage.setItem('fuel-iron.tab',S.tab)}catch(err){}
   renderHeader(); if(S.tab==='progress') renderProgress();
-  const p=$('panel-'+S.tab); p.classList.remove('enter'); void p.offsetWidth; p.classList.add('enter');
-  window.scrollTo(0,tabScroll[S.tab]||0);
+  if(out&&out.anims){out.anims.forEach(a=>a.cancel()); out.cards.forEach(el=>{el.style.zIndex='';el.style.position=''})}
+  window.scrollTo(0,tabScroll[to]||0);
+  stackCards((!isDay(from)&&isDay(to)?[$('summary')]:[]).concat([...$('panel-'+to).children]));
+  switching=false;
 });
 window.addEventListener('scroll',()=>{document.querySelector('.topbar').classList.toggle('scrolled',window.scrollY>4)},{passive:true});
 function gotoDate(d){S.date=d; if(S.editingFood) resetFoodForm(); render()}
@@ -2597,7 +2644,7 @@ $('profileEdit').addEventListener('click',openOnboarding);
   save();
   hydrateIcons();
   render();
-  $('summary').classList.add('enter'); $('panel-'+S.tab).classList.add('enter'); renderSnap(); renderAiSettings(); renderUsdaSettings(); renderStorageInfo(); cleanPhotos();
+  stackCards([$('summary'),...$('panel-'+S.tab).children]); // deal the first screen in on launch renderSnap(); renderAiSettings(); renderUsdaSettings(); renderStorageInfo(); cleanPhotos();
   if(loadError) notice("Your saved log couldn't be read on this phone. If you have a backup, restore it from Goals → Backup.");
   if(restored&&Object.keys(S.days).length) toast('Recovered your log from the safety copy on this phone.');
   if(!S.profile) openOnboarding();
