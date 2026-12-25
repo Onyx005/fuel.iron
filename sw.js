@@ -1,7 +1,7 @@
 // Fuel & Iron service worker: serves the app from cache so it opens offline,
 // and refreshes the cache in the background when there's a connection.
 // Bump VERSION when you change the app's files.
-const VERSION = 'fuel-iron-v2';
+const VERSION = 'fuel-iron-v3';
 const FONTS = 'fuel-iron-fonts';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 

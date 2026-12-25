@@ -212,6 +212,34 @@ input[type="number"]{font-variant-numeric:tabular-nums}
   background:var(--ink);color:var(--bg);border-radius:10px;padding:11px 15px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .toast button{background:none;border:0;color:var(--toast-act);font:700 14px var(--body);cursor:pointer;padding:0}
 
+/* Photo meals */
+.snap-cta{display:flex;align-items:center;gap:12px}
+.snap-cta > div{flex:1;min-width:0}
+.snap-cta h2{margin-bottom:2px}
+.cam{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px}
+.cam svg{width:20px;height:20px;flex:none}
+.snap-head{display:flex;gap:12px;align-items:center}
+.snap-head p{margin:0;flex:1;min-width:0}
+.snap-thumb{width:76px;height:76px;border-radius:10px;object-fit:cover;flex:none;background:var(--surface-2)}
+.snap-msg{font-weight:600}
+.snap-msg.err{color:var(--bad)}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px;animation:pulse 1s ease-in-out infinite alternate;vertical-align:middle}
+@keyframes pulse{from{opacity:.25}to{opacity:1}}
+.snap-dish{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.sd-row{display:flex;gap:10px;align-items:end}
+.sd-row label{width:100px;flex:none}
+.sd-macros{flex:1;min-width:0;font-size:14px;font-variant-numeric:tabular-nums;padding-bottom:11px}
+.sd-macros b{font-family:var(--display);font-size:20px;font-weight:800}
+.sd-meta{font-size:13px;color:var(--muted)}
+.tag-low{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--warn-soft);color:var(--warn);margin-left:4px}
+.snap-foot{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.snap-foot label{flex:1 1 100%}
+.snap-foot .btn{flex:1}
+.fmain{display:flex;gap:10px;align-items:center;min-width:0}
+.fthumb{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:none;background:var(--surface-2)}
+.key-status{font-size:13px;font-weight:600}
+.key-status.on{color:var(--good)}
+
 /* First-run setup */
 .onboard{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .ob-inner{max-width:560px;min-height:100%;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px;display:flex;flex-direction:column;gap:20px}
@@ -307,6 +335,14 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 
   <!-- FOOD -->
   <section id="panel-food" class="panel" role="tabpanel">
+    <div class="card" id="snapCard">
+      <div class="snap-cta">
+        <div><h2>Snap a meal</h2><p class="hint" id="snapHint"></p></div>
+        <label class="btn primary cam" for="snapFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Photo</label>
+        <input type="file" id="snapFile" accept="image/*" hidden>
+      </div>
+      <div id="snapBody" class="panel" hidden></div>
+    </div>
     <form id="foodForm" class="card" autocomplete="off">
       <div class="sec-head"><h2 id="foodFormTitle">Add food</h2><button type="button" id="foodCancel" class="link end" hidden>Cancel edit</button></div>
       <div class="grid g-food">
@@ -395,6 +431,16 @@ input[type="number"]{font-variant-numeric:tabular-nums}
         <div class="btns"><button type="button" class="btn danger" id="importYes">Replace my data</button><button type="button" class="btn" id="importNo">Cancel</button></div>
       </div>
     </div>
+    <div class="card" id="aiCard">
+      <div class="sec-head"><h3>Photo recognition</h3><span class="key-status end" id="aiStatus"></span></div>
+      <p class="hint">Snap a meal and Claude Haiku 5.5 names the dish and estimates its calories and macros. This needs your own Anthropic API key: a pay-as-you-go account at console.anthropic.com, separate from a Claude subscription. Each photo costs well under 1 US cent. A photo is only sent to Anthropic when you snap one.</p>
+      <form id="aiForm" class="row" autocomplete="off">
+        <label for="aiKey" class="grow">API key<input id="aiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+        <button class="btn primary" type="submit">Save key</button>
+      </form>
+      <div class="btns" id="aiKeyActions" hidden><button type="button" class="btn" id="aiRemove">Remove key</button></div>
+      <p class="hint">The key is stored only on this phone and is not included in backups. You can set a monthly spend limit in the Anthropic Console. Without a key you can still snap a photo and type what it is.</p>
+    </div>
     <div class="card">
       <div class="sec-head"><h3>My foods</h3><span class="sub" id="libFoodsCount"></span></div>
       <div id="libFoods"></div>
@@ -408,6 +454,7 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 
 <datalist id="foodList"></datalist>
 <datalist id="exList"></datalist>
+<datalist id="dishList"></datalist>
 <div id="onboard" class="onboard" role="dialog" aria-modal="true" aria-labelledby="obTitle" hidden>
   <div class="ob-inner">
     <div class="ob-top"><div class="brand">Fuel <span>&amp;</span> Iron</div><div class="ob-steps" id="obSteps" aria-hidden="true"></div></div>
@@ -602,6 +649,9 @@ function renderDatalists(){
   for(const r of S.routines) for(const e of r.exercises||[]) names.set(key(e.name), e.name);
   for(const d of Object.values(S.days)) for(const w of d.workouts) names.set(key(w.name), w.name);
   $('exList').innerHTML=[...names.values()].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}"></option>`).join('');
+  const dishes=new Map(DISHES.map(d=>[key(d.name),d.name]));
+  for(const f of S.foods) dishes.set(key(f.name),f.name);
+  $('dishList').innerHTML=[...dishes.values()].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}"></option>`).join('');
 }
 
 /* Food */
@@ -628,12 +678,13 @@ function renderFoodLog(){
     const tt=foodTotals(items);
     return `<div class="meal"><div class="meal-head">${label}<span>${fmt(tt.kcal)} kcal · ${fmt(tt.p)} g protein</span></div>
       ${items.map(f=>{const q=num(f.qty);return `<div class="frow">
-        <div><div class="fname">${esc(f.name)}</div>
-          <div class="fmeta">${q!==1?`${r1(q)} × `:''}${f.serving?esc(f.serving)+' · ':''}<span class="mp">P</span> ${fmt(num(f.p)*q)} · <span class="mc">C</span> ${fmt(num(f.c)*q)} · <span class="mf">F</span> ${fmt(num(f.f)*q)}</div></div>
+        <div class="fmain">${f.photo?`<img class="fthumb" data-photo="${esc(f.photo)}" alt="">`:''}<div><div class="fname">${esc(f.name)}</div>
+          <div class="fmeta">${q!==1?`${r1(q)} × `:''}${f.serving?esc(f.serving)+' · ':''}<span class="mp">P</span> ${fmt(num(f.p)*q)} · <span class="mc">C</span> ${fmt(num(f.c)*q)} · <span class="mf">F</span> ${fmt(num(f.f)*q)}</div></div></div>
         <div class="fkcal">${fmt(num(f.kcal)*q)}<small>kcal</small></div>
         <div class="factions"><button type="button" class="icon" data-edit-food="${esc(f.id)}" aria-label="Edit ${esc(f.name)}" title="Edit">&#9998;</button><button type="button" class="icon danger" data-del-food="${esc(f.id)}" aria-label="Remove ${esc(f.name)}" title="Remove">&times;</button></div>
       </div>`}).join('')}</div>`;
   }).join('');
+  hydrateThumbs(el);
 }
 
 /* Training */
@@ -851,6 +902,8 @@ $('foodForm').addEventListener('submit',e=>{
   const qty = fEls.fQty.value.trim()===''?1:r1(num(fEls.fQty.value))||1;
   const editing=S.editingFood;
   const entry={id:editing||uid(), meal:fEls.fMeal.value, name, serving:fEls.fServing.value.trim(), qty, kcal, p, c, f};
+  if(editing){const old=getDay(S.date).foods.find(x=>x.id===editing); if(old&&old.photo) entry.photo=old.photo}
+  else if(S.pendingPhoto){entry.photo=storePhoto(S.pendingPhoto); S.pendingPhoto=null}
   if($('fSave').checked){
     const item={id:uid(),name,serving:entry.serving,kcal,p,c,f};
     const i=S.foods.findIndex(x=>key(x.name)===key(name));
@@ -1039,6 +1092,242 @@ function checkDay(){const t=today(); if(t!==lastToday){ if(S.date===lastToday) S
 setInterval(checkDay,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) checkDay()});
 
+/* ---------- photo meals ---------- */
+const AI_MODEL='claude-haiku-5-5';
+const SDK_URL='https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.18.0/+esm';
+const AI_KEY='fuel-iron.apiKey';
+// Typical per-serving values for common dishes, used when a typed dish isn't in My foods and no API key is set
+const DISHES=[
+  ['Spaghetti bolognese','1 plate (350 g)',600,30,75,18],['Lasagne','1 portion (350 g)',560,32,45,28],
+  ['Mac and cheese','1 bowl (250 g)',500,20,50,24],['Chicken curry with rice','1 plate (450 g)',700,38,80,22],
+  ['Chicken stir-fry with rice','1 plate (400 g)',600,38,70,16],['Beef stir-fry with rice','1 plate (400 g)',650,35,75,20],
+  ['Fried rice','1 plate (300 g)',520,14,70,20],['Pad thai with chicken','1 plate (350 g)',700,32,85,25],
+  ['Ramen','1 bowl',650,30,75,25],['Poke bowl with salmon','1 bowl',650,35,75,22],
+  ['Grilled chicken, rice and vegetables','1 plate',550,45,60,12],['Sirloin steak','200 g cooked',410,58,0,19],
+  ['Salmon fillet, baked','150 g',310,33,0,19],['Fish and chips','1 portion',840,38,85,40],
+  ['Cheeseburger','1 burger',550,30,40,30],['French fries','medium portion (115 g)',365,4,48,17],
+  ['Pizza, margherita','1 slice',250,11,31,9],['Pizza, pepperoni','1 slice',300,13,32,13],
+  ['Chicken burrito','1 burrito',750,40,85,25],['Chicken shawarma wrap','1 wrap',600,35,55,25],
+  ['Falafel wrap','1 wrap',600,18,70,26],['Chicken nuggets','6 pieces',280,14,17,17],
+  ['Caesar salad with chicken','1 bowl',450,35,15,28],['Greek salad','1 bowl',300,8,12,25],
+  ['Tuna sandwich','1 sandwich',400,25,40,14],['Chicken sandwich','1 sandwich',450,28,42,18],
+  ['Omelette','3 eggs',300,20,2,23],['Scrambled eggs on toast','2 eggs, 1 slice',330,17,18,20],
+  ['Shakshuka','1 portion (2 eggs)',330,16,18,22],['Avocado toast','1 slice',260,6,25,15],
+  ['Pancakes with syrup','3 medium',520,10,90,13],['Porridge with milk and banana','1 bowl',380,13,66,8],
+  ['Granola with yogurt','1 bowl',400,15,55,13],['Protein shake (whey with milk)','1 shake',250,33,15,6],
+  ['Sushi, salmon nigiri','1 piece',60,3,9,1.2],['Sushi roll','6 pieces',300,9,50,6]
+].map(([name,serving,kcal,p,c,f])=>({name,serving,kcal,p,c,f}));
+const MEAL_SCHEMA={type:'object',additionalProperties:false,required:['recognized','dishes','note'],properties:{
+  recognized:{type:'boolean'},
+  note:{type:'string'},
+  dishes:{type:'array',items:{type:'object',additionalProperties:false,
+    required:['name','serving','servings','kcal','protein_g','carbs_g','fat_g','confidence'],
+    properties:{name:{type:'string'},serving:{type:'string'},servings:{type:'number'},kcal:{type:'number'},
+      protein_g:{type:'number'},carbs_g:{type:'number'},fat_g:{type:'number'},confidence:{type:'string',enum:['high','medium','low']}}}}
+}};
+const MEAL_SYSTEM=`You estimate food for a calorie and macro tracking app.
+Identify each distinct food or dish. For each one give a common name, a serving description with an approximate weight (for example "1 plate (350 g)"), how many of those servings were eaten, and calories, protein, carbs and fat for ONE serving.
+Base numbers on typical recipes and the portion you can see. Count visible oil, sauces and drinks. When unsure, pick the most likely option and set confidence to low.
+If the image shows no food, or you cannot tell what the food is, set recognized to false and return an empty dishes list.
+Write note as one short plain sentence for the user, for example about an assumption on portion size or cooking oil.`;
+
+function getKey(){try{return localStorage.getItem(AI_KEY)||''}catch(e){return ''}}
+function hasKey(){return !!getKey()}
+let sdkPromise=null;
+function loadSdk(){return sdkPromise||(sdkPromise=import(SDK_URL).then(m=>m.default).catch(e=>{sdkPromise=null;throw e}))}
+async function askClaude({image,text}){
+  const Anthropic=await loadSdk();
+  const client=new Anthropic({apiKey:getKey(),dangerouslyAllowBrowser:true,maxRetries:1});
+  const content=[];
+  if(image) content.push({type:'image',source:{type:'base64',media_type:'image/jpeg',data:image}});
+  content.push({type:'text',text:text||'What food is in this photo, and how much?'});
+  let res;
+  try{
+    res=await client.messages.create({
+      model:AI_MODEL, max_tokens:8000, system:MEAL_SYSTEM,
+      output_config:{effort:'low',format:{type:'json_schema',schema:MEAL_SCHEMA}},
+      messages:[{role:'user',content}]
+    });
+  }catch(e){
+    if(e instanceof Anthropic.AuthenticationError) throw {msg:'Your API key was not accepted. Check it in Goals → Photo recognition.'};
+    if(e instanceof Anthropic.PermissionDeniedError) throw {msg:"Your API key isn't allowed to use this model. Check your Anthropic Console account."};
+    if(e instanceof Anthropic.RateLimitError) throw {msg:'Too many requests right now. Wait a minute and try again.'};
+    if(e instanceof Anthropic.APIConnectionError) throw {msg:"Couldn't reach Anthropic. Check your connection and try again."};
+    if(e instanceof Anthropic.APIError) throw {msg:e.status===402||/credit|billing/i.test(e.message||'')?'Your Anthropic account is out of credit. Add credit in the Anthropic Console.':`Anthropic returned an error (${e.status||'unknown'}). Try again in a moment.`};
+    throw e;
+  }
+  if(res.stop_reason==='refusal') throw {msg:"Claude couldn't analyse this one. Type what you ate instead."};
+  const block=res.content.find(b=>b.type==='text');
+  const data=block?JSON.parse(block.text):null;
+  if(!data||!Array.isArray(data.dishes)) throw {msg:"Couldn't read the result. Try again or type what you ate."};
+  return data;
+}
+function aiError(e){return (e&&e.msg)||"Photo recognition isn't available right now. Check your connection, or type what you ate."}
+
+// photo thumbnails live in IndexedDB, keyed by id; food entries keep the id in `photo`
+let idbP=null;
+function idb(){return idbP||(idbP=new Promise((res,rej)=>{const r=indexedDB.open('fuel-iron-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+function idbReq(mode,fn){return idb().then(db=>new Promise((res,rej)=>{const tx=db.transaction('photos',mode);const r=fn(tx.objectStore('photos'));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)}))}
+const photoGet=id=>idbReq('readonly',s=>s.get(id));
+const photoKeys=()=>idbReq('readonly',s=>s.getAllKeys());
+const photoDel=id=>idbReq('readwrite',s=>s.delete(id));
+function storePhoto(blob){const id='ph'+uid();idbReq('readwrite',s=>s.put(blob,id)).catch(()=>{});thumbURLs.set(id,URL.createObjectURL(blob));return id}
+const thumbURLs=new Map();
+function hydrateThumbs(root){
+  root.querySelectorAll('img[data-photo]').forEach(async img=>{
+    const id=img.dataset.photo;
+    let u=thumbURLs.get(id);
+    if(!u){const b=await photoGet(id).catch(()=>null); if(!b){img.remove();return} u=URL.createObjectURL(b); thumbURLs.set(id,u)}
+    img.src=u;
+  });
+}
+async function cleanPhotos(){
+  try{
+    const used=new Set(); for(const d of Object.values(S.days)) for(const f of d.foods) if(f.photo) used.add(f.photo);
+    for(const k of await photoKeys()) if(!used.has(k)) await photoDel(k);
+  }catch(e){}
+}
+function scaleTo(img,max){
+  const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.naturalWidth*s)); c.height=Math.max(1,Math.round(img.naturalHeight*s));
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height); return c;
+}
+function lookupDish(name){
+  const k=key(name); if(!k) return null;
+  const all=[...S.foods,...DISHES];
+  return all.find(d=>key(d.name)===k)||all.find(d=>key(d.name).includes(k)||k.includes(key(d.name)))||null;
+}
+function dishFrom(d){return {name:String(d.name||'').slice(0,80),serving:String(d.serving||'').slice(0,40),servings:r1(Math.max(0,num(d.servings))||1),
+  kcal:r0(Math.max(0,num(d.kcal))),p:r1(Math.max(0,num(d.protein_g??d.p))),c:r1(Math.max(0,num(d.carbs_g??d.c))),f:r1(Math.max(0,num(d.fat_g??d.f))),conf:d.confidence||''}}
+
+$('snapFile').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0]; e.target.value=''; if(!file) return;
+  S.snap={status:'loading'}; renderSnap();
+  try{
+    const url=URL.createObjectURL(file), img=new Image();
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
+    const b64=scaleTo(img,1024).toDataURL('image/jpeg',0.82).split(',')[1];
+    const thumb=await new Promise(r=>scaleTo(img,320).toBlob(r,'image/jpeg',0.72));
+    URL.revokeObjectURL(url);
+    S.snap={status:hasKey()?'analyzing':'manual',b64,thumb,thumbUrl:URL.createObjectURL(thumb),dishes:[],note:'',err:'',typed:{name:'',servings:1},source:''};
+    renderSnap();
+    if(hasKey()) analyze();
+  }catch(err){S.snap={status:'error',err:"Couldn't open that photo. Try another one."};renderSnap()}
+});
+async function analyze(text){
+  const s=S.snap; s.status='analyzing'; s.err=''; renderSnap();
+  try{
+    const r=await askClaude(text?{text}:{image:s.b64});
+    if(S.snap!==s) return;
+    s.note=String(r.note||'').slice(0,240);
+    if(r.recognized&&r.dishes.length){s.dishes=r.dishes.slice(0,8).map(dishFrom);s.source='ai';s.status='result'}
+    else{s.status='manual';s.err=text?"Claude couldn't estimate that dish. Enter the numbers yourself.":"Couldn't tell what this is. Type what you ate."; if(text) return toManualForm(s)}
+  }catch(e){
+    if(S.snap!==s) return;
+    s.status='manual'; s.err=aiError(e);
+  }
+  renderSnap();
+}
+function toManualForm(s){
+  fEls.fName.value=s.typed.name; fEls.fQty.value=s.typed.servings||1; fEls.fServing.value='';
+  fEls.fKcal.value=fEls.fP.value=fEls.fC.value=fEls.fF.value=''; autoKcal();
+  S.pendingPhoto=s.thumb||null; S.snap=null; renderSnap(); renderQuickFoods();
+  $('foodForm').scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>fEls.fKcal.focus({preventScroll:true}),350);
+  toast('Enter the calories and macros for this one');
+}
+function renderSnap(){
+  const s=S.snap, body=$('snapBody');
+  $('snapHint').textContent=hasKey()?'Take or pick a photo and Fuel & Iron works out what is on the plate.':'Take or pick a photo, then type what it is. Add an API key in Goals to have dishes recognised for you.';
+  body.hidden=!s; if(!s){body.innerHTML='';return}
+  const head=msg=>`<div class="snap-head">${s.thumbUrl?`<img class="snap-thumb" src="${s.thumbUrl}" alt="Your meal photo">`:''}<p>${msg}</p></div>`;
+  if(s.status==='loading'){body.innerHTML=head('<span class="pulse"></span>Opening photo…');return}
+  if(s.status==='analyzing'){body.innerHTML=head('<span class="pulse"></span><span class="snap-msg">Looking at your meal…</span>')+`<div class="btns"><button type="button" class="btn" data-snap="cancel">Cancel</button></div>`;return}
+  if(s.status==='error'){body.innerHTML=head(`<span class="snap-msg err">${esc(s.err)}</span>`)+`<div class="btns"><button type="button" class="btn" data-snap="cancel">Close</button></div>`;return}
+  if(s.status==='manual'){
+    body.innerHTML=head(s.err?`<span class="snap-msg${s.source===''&&hasKey()?' err':''}">${esc(s.err)}</span>`:'<span class="snap-msg">What did you eat?</span>')+`
+      <div class="fields">
+        <label for="snapName" class="full">Dish<input id="snapName" list="dishList" maxlength="80" placeholder="e.g. Chicken curry with rice" value="${esc(s.typed.name)}"></label>
+        <label for="snapServ">Servings<input id="snapServ" type="number" inputmode="decimal" step="any" min="0" value="${esc(s.typed.servings)}"></label>
+      </div>
+      <p class="hint">${hasKey()?'Claude estimates the nutrition for the dish you type.':'Fuel & Iron looks in My foods and a list of common dishes. If it is not there, you enter the numbers.'}</p>
+      <div class="btns"><button type="button" class="btn" data-snap="cancel">Cancel</button>${hasKey()&&s.b64&&s.err?'<button type="button" class="btn" data-snap="retry">Try photo again</button>':''}<button type="button" class="btn primary" data-snap="typed">Next</button></div>`;
+    return;
+  }
+  // result
+  const meal=fEls.fMeal.value;
+  body.innerHTML=head(`<span class="snap-msg">${s.source==='ai'?'Here is what Claude sees':'Typical values for this dish'}</span>${s.note?`<br><span class="hint">${esc(s.note)}</span>`:(s.source==='local'?'<br><span class="hint">Adjust the servings if your portion was different.</span>':'')}`)+
+    s.dishes.map((d,i)=>`<div class="snap-dish" data-i="${i}">
+      <input class="sd-name" aria-label="Dish name" maxlength="80" value="${esc(d.name)}">
+      <div class="sd-row"><label>Servings<input class="sd-serv" type="number" inputmode="decimal" step="0.25" min="0" value="${esc(d.servings)}"></label>
+        <span class="sd-macros">${dishMacros(d)}</span><button type="button" class="icon danger" data-sd-del aria-label="Remove ${esc(d.name)}">&times;</button></div>
+      <div class="sd-meta">Per serving${d.serving?` (${esc(d.serving)})`:''}: ${fmt(d.kcal)} kcal · P ${r1(d.p)} · C ${r1(d.c)} · F ${r1(d.f)}${d.conf==='low'?'<span class="tag-low">check this</span>':''}</div>
+    </div>`).join('')+`
+    <div class="snap-foot">
+      <label for="snapMeal">Add to<select id="snapMeal">${MEALS.map(([m,l])=>`<option value="${m}"${m===meal?' selected':''}>${l==='Snacks'?'Snack':l}</option>`).join('')}</select></label>
+      <button type="button" class="btn" data-snap="type">Not right? Type it</button>
+      <button type="button" class="btn primary" data-snap="add">Add to log</button>
+    </div>`;
+}
+function dishMacros(d){const q=num(d.servings);return `<b>${fmt(d.kcal*q)}</b> kcal · P ${fmt(d.p*q)} · C ${fmt(d.c*q)} · F ${fmt(d.f*q)}`}
+$('snapBody').addEventListener('input',e=>{
+  const s=S.snap; if(!s) return;
+  if(e.target.id==='snapName') s.typed.name=e.target.value;
+  if(e.target.id==='snapServ') s.typed.servings=e.target.value;
+  const row=e.target.closest('.snap-dish'); if(!row) return;
+  const d=s.dishes[+row.dataset.i]; if(!d) return;
+  if(e.target.classList.contains('sd-name')) d.name=e.target.value;
+  if(e.target.classList.contains('sd-serv')){d.servings=num(e.target.value);row.querySelector('.sd-macros').innerHTML=dishMacros(d)}
+});
+$('snapBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='snapName'||e.target.id==='snapServ')){e.preventDefault();$('snapBody').querySelector('[data-snap="typed"]').click()}});
+$('snapBody').addEventListener('click',e=>{
+  const s=S.snap; if(!s) return;
+  const del=e.target.closest('[data-sd-del]');
+  if(del){s.dishes.splice(+del.closest('.snap-dish').dataset.i,1); if(!s.dishes.length){s.status='manual';s.err=''} renderSnap(); return}
+  const b=e.target.closest('[data-snap]'); if(!b) return;
+  const act=b.dataset.snap;
+  if(act==='cancel'){S.snap=null;renderSnap();return}
+  if(act==='retry'){analyze();return}
+  if(act==='type'){s.status='manual';s.err='';s.typed.name=s.dishes[0]?s.dishes[0].name:'';s.typed.servings=s.dishes[0]?s.dishes[0].servings:1;renderSnap();$('snapName').focus();return}
+  if(act==='typed'){
+    const name=s.typed.name.trim(), servings=num(s.typed.servings)||1;
+    if(!name){s.err='Type the name of the dish first.';renderSnap();$('snapName').focus();return}
+    s.typed={name,servings};
+    const local=lookupDish(name);
+    if(local){s.dishes=[{...dishFrom({...local,servings}),name:local.name}];s.source='local';s.note='';s.status='result';renderSnap();return}
+    if(hasKey()){analyze(`I ate: ${name}. Servings eaten: ${r1(servings)}. Estimate one typical serving of this dish and set servings to ${r1(servings)}.`);return}
+    toManualForm(s); return;
+  }
+  if(act==='add'){
+    const meal=$('snapMeal').value;
+    const items=s.dishes.filter(d=>d.name.trim()&&num(d.servings)>0);
+    if(!items.length){toast('Set at least one dish with servings above 0.');return}
+    const photo=s.thumb?storePhoto(s.thumb):null;
+    updateDay(S.date,day=>{for(const d of items) day.foods.push({id:uid(),meal,name:d.name.trim(),serving:d.serving,qty:r1(num(d.servings)),kcal:d.kcal,p:d.p,c:d.c,f:d.f,photo,src:s.source})});
+    const kc=items.reduce((a,d)=>a+d.kcal*num(d.servings),0);
+    toast(`Added ${items.length===1?items[0].name.trim():items.length+' items'} · ${fmt(kc)} kcal`);
+    S.snap=null; renderSnap();
+  }
+});
+
+// API key setting
+function renderAiSettings(){
+  const k=getKey();
+  $('aiStatus').textContent=k?`On · key ending ${k.slice(-4)}`:'Off';
+  $('aiStatus').className='key-status end'+(k?' on':'');
+  $('aiKeyActions').hidden=!k;
+  $('aiKey').placeholder=k?'Paste a new key to replace it':'sk-ant-…';
+}
+$('aiForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=$('aiKey').value.trim();
+  if(!/^sk-ant-[A-Za-z0-9_\-]{20,}$/.test(v)){toast('That does not look like an Anthropic API key. It starts with sk-ant-.');return}
+  try{localStorage.setItem(AI_KEY,v)}catch(err){toast("Couldn't save the key on this phone.");return}
+  $('aiKey').value=''; $('aiKey').blur(); renderAiSettings(); renderSnap(); toast('Key saved. Photo recognition is on.');
+  loadSdk().catch(()=>{});
+});
+$('aiRemove').addEventListener('click',()=>{try{localStorage.removeItem(AI_KEY)}catch(e){} renderAiSettings(); renderSnap(); toast('Key removed. Photo recognition is off.')});
+
 /* ---------- first-run setup: profile, BMI and goal plan ---------- */
 const ACT=[
   {id:'sedentary',f:1.2,t:'Mostly sitting',d:'Desk job, little or no exercise'},
@@ -1224,7 +1513,7 @@ $('profileEdit').addEventListener('click',openOnboarding);
 
 /* ---------- start ---------- */
 if(!load()){ S.foods=SEED_FOODS.map(f=>({...f})); save(); }
-render();
+render(); renderSnap(); renderAiSettings(); cleanPhotos();
 if(!S.profile) openOnboarding();
 if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
