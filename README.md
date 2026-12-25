@@ -9,6 +9,10 @@ A multi tracker app for your food and workouts. It installs on an iPhone as a ho
 - Save routines, follow 14-day calorie and protein charts and per-exercise progress.
 - Works offline. All data stays on the phone (browser storage); use **Goals → Backup** to save a copy.
 
+## Food data
+
+`foods-usda.json` is built from USDA FoodData Central (public domain): Foundation Foods (December 2025, lab analysed) and SR Legacy (April 2018, USDA reference data), about 7,800 foods with calories, protein, carbs, fat and fibre per 100 g plus household portion weights. Branded products and barcode lookups come from Open Food Facts (ODbL).
+
 ## Install on iPhone
 
 Open the address above in Safari, tap **Share**, then **Add to Home Screen**.
