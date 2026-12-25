@@ -16,7 +16,7 @@
 <meta name="theme-color" content="#0E1318" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Archivo:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: one 720px column. Day summary on top, a sticky tab bar, then one working panel per tab (Food, Training, Progress, Goals). */
 :root{
@@ -25,8 +25,8 @@
   --protein:#D24E0E; --protein-soft:#FBE4D8; --carbs:#B07F00; --fat:#7A4FE0;
   --good:#1D7F46; --good-soft:#DCF1E4; --warn:#A65800; --warn-soft:#FAEAD5; --bad:#BD3328;
   --toast-act:#B9C8FF;
-  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
-  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,system-ui,sans-serif;
+  --body:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color-scheme:light;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -53,7 +53,7 @@ button{font-family:inherit;touch-action:manipulation}
 
 /* Header */
 .topbar{display:flex;align-items:center;gap:10px;min-height:36px;flex-wrap:wrap}
-.brand{font-family:var(--display);font-weight:700;font-size:23px;letter-spacing:.03em;text-transform:uppercase;line-height:1;margin-right:auto;white-space:nowrap}
+.brand{font-family:var(--display);font-weight:800;font-size:25px;letter-spacing:.02em;text-transform:uppercase;line-height:1;margin-right:auto;white-space:nowrap}
 .brand span{color:var(--accent)}
 .datenav{display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:8px;height:36px;padding:1px}
 .datenav button{height:32px;min-width:34px;border:0;background:transparent;color:var(--ink);font:600 16px var(--body);border-radius:7px;cursor:pointer}
@@ -82,7 +82,7 @@ button{font-family:inherit;touch-action:manipulation}
 .bar .zone{position:absolute;top:0;bottom:0;background:var(--protein-soft);border-left:2px solid var(--protein);border-right:2px solid var(--protein)}
 .macro-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .macro{display:grid;gap:5px;min-width:0}
-.macro .lab{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.macro .lab{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
 .dot{width:8px;height:8px;border-radius:50%;flex:none}
 .dot.p{background:var(--protein)} .dot.c{background:var(--carbs)} .dot.f{background:var(--fat)}
 .macro .val{font-family:var(--display);font-size:26px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
@@ -91,22 +91,22 @@ button{font-family:inherit;touch-action:manipulation}
 .macro .tgt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .trainline{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;border-top:1px solid var(--line);padding-top:12px;font-size:14px;color:var(--muted)}
 .trainline b{color:var(--ink);font-weight:600}
-.trainline .tag{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--ink);font-size:14px}
+.trainline .tag{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);font-size:17px}
 
 /* Tabs */
 .tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:6px;background:var(--bg);padding-block:6px;margin-block:-6px}
 .tabs button{flex:1;min-width:0;height:42px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:9px;
-  font:600 16px var(--display);text-transform:uppercase;letter-spacing:.07em;cursor:pointer}
+  font:700 18px var(--display);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .panel{display:flex;flex-direction:column;gap:14px}
 
 /* Cards and forms */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;min-width:0}
 .sec-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.sec-head h2,.sec-head h3,.card h2{font-family:var(--display);font-weight:700;font-size:20px;text-transform:uppercase;letter-spacing:.05em}
+.sec-head h2,.sec-head h3,.card h2{font-family:var(--display);font-weight:800;font-size:23px;text-transform:uppercase;letter-spacing:.03em;line-height:1.05}
 .sec-head .sub{color:var(--muted);font-size:13px}
 .sec-head .end{margin-left:auto}
-label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;min-width:0}
+label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
 label.check{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer}
 label.check input{width:20px;height:20px;accent-color:var(--accent)}
 input:not([type="checkbox"]):not([type="file"]),select{font:16px var(--body);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;height:42px;padding:0 10px;width:100%;min-width:0;-webkit-appearance:none;appearance:none}
@@ -146,8 +146,8 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 
 /* Food log */
 .meal{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.meal-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 16px;background:var(--surface-2);font-family:var(--display);font-weight:600;font-size:16px;text-transform:uppercase;letter-spacing:.07em}
-.meal-head span{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.meal-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 16px;background:var(--surface-2);font-family:var(--display);font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:.03em}
+.meal-head span{font-family:var(--body);font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
 .frow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;padding:10px 8px 10px 16px;border-top:1px solid var(--line)}
 .fname{font-weight:600;overflow-wrap:anywhere}
 .fmeta{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
@@ -159,7 +159,7 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 /* Training */
 .ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 16px;display:grid;gap:8px}
 .ex-head{display:flex;align-items:center;gap:10px}
-.ex-head h3{font-family:var(--display);font-weight:700;font-size:21px;text-transform:uppercase;letter-spacing:.04em;overflow-wrap:anywhere;min-width:0}
+.ex-head h3{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.05;text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere;min-width:0}
 .kind{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
 .ex-head .icon{margin-left:auto}
 .last{margin:0;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -211,6 +211,53 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:14px;align-items:center;
   background:var(--ink);color:var(--bg);border-radius:10px;padding:11px 15px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .toast button{background:none;border:0;color:var(--toast-act);font:700 14px var(--body);cursor:pointer;padding:0}
+
+/* First-run setup */
+.onboard{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ob-inner{max-width:560px;min-height:100%;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px;display:flex;flex-direction:column;gap:20px}
+.ob-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+.ob-steps{display:flex;gap:5px}
+.ob-steps i{width:20px;height:4px;border-radius:2px;background:var(--line)}
+.ob-steps i.on{background:var(--ink)}
+.ob-body{display:flex;flex-direction:column;gap:18px;flex:1}
+.ob-body h1{font-family:var(--display);font-size:44px;font-weight:800;line-height:.95;text-transform:uppercase;letter-spacing:.01em}
+.ob-lead{margin:0;color:var(--muted);font-size:16px;max-width:46ch}
+.ob-q{font-weight:700;font-size:15px;margin:0}
+.choices{display:grid;gap:10px}
+.choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choice{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.choice .rd{grid-row:1 / span 2;width:20px;height:20px;border-radius:50%;border:2px solid var(--line)}
+.choice b{font-weight:700;font-size:16px}
+.choice span{grid-column:2;color:var(--muted);font-size:14px}
+.choice[aria-checked="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.choice[aria-checked="true"] .rd{border-color:var(--ink);background:radial-gradient(circle,var(--ink) 0 45%,transparent 50%)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields .full{grid-column:1 / -1}
+.ftin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.ob-note{margin:0;font-size:14px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ob-note.warn{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.ob-err{color:var(--bad);font-size:14px;font-weight:600;margin:0}
+.ob-actions{display:flex;gap:10px;margin-top:auto;padding-top:6px}
+.ob-actions .btn{flex:1;height:50px;font-size:16px}
+.ob-actions .btn.primary{flex:2}
+.ob-skip{align-self:center}
+.res{display:grid}
+.res-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.res-row:first-child{border-top:0}
+.res-row .k{font-weight:600}
+.res-row .k small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.res-row .v{font-family:var(--display);font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.res-row .v small{font-family:var(--body);font-size:13px;font-weight:500;color:var(--muted);margin-left:3px}
+.res-row.hero .v{font-size:44px}
+.bmi{display:grid;gap:6px}
+.bmi-bar{position:relative;display:grid;grid-template-columns:3.5fr 6.5fr 5fr 10fr;height:10px;border-radius:5px;overflow:hidden}
+.bmi-bar i:nth-child(1){background:var(--accent-soft)} .bmi-bar i:nth-child(2){background:var(--good)} .bmi-bar i:nth-child(3){background:var(--warn)} .bmi-bar i:nth-child(4){background:var(--bad)}
+.bmi-wrap{position:relative;padding-top:4px}
+.bmi-mark{position:absolute;top:0;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--surface)}
+.bmi-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.profile-sum{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}
+.profile-sum b{color:var(--ink);font-weight:600}
+.goal-chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg);vertical-align:middle}
 
 @media (max-width:600px){
   .g-food{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.75fr)}
@@ -319,6 +366,10 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 
   <!-- GOALS -->
   <section id="panel-goals" class="panel" role="tabpanel" hidden>
+    <div class="card" id="profileCard">
+      <div class="sec-head"><h2>Your profile</h2><button type="button" class="link end" id="profileEdit">Update</button></div>
+      <div id="profileSum" class="profile-sum"></div>
+    </div>
     <form id="goalsForm" class="card" autocomplete="off">
       <h2>Daily goals</h2>
       <div class="grid g-goals">
@@ -357,6 +408,12 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 
 <datalist id="foodList"></datalist>
 <datalist id="exList"></datalist>
+<div id="onboard" class="onboard" role="dialog" aria-modal="true" aria-labelledby="obTitle" hidden>
+  <div class="ob-inner">
+    <div class="ob-top"><div class="brand">Fuel <span>&amp;</span> Iron</div><div class="ob-steps" id="obSteps" aria-hidden="true"></div></div>
+    <form id="obForm" class="ob-body" autocomplete="off" novalidate></form>
+  </div>
+</div>
 <div id="toast" class="toast" role="status" hidden><span id="toastText"></span><button id="toastAct" type="button" hidden></button></div>
 
 <script>
@@ -379,7 +436,7 @@ const MEALS = [['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],[
 const $ = id => document.getElementById(id);
 const nf = new Intl.NumberFormat();
 
-const S = {goals:{...DEFAULT_GOALS}, foods:[], routines:[], days:{}, date:today(), tab:'food', exKind:'strength', editingFood:null, progEx:null, goalsDirty:false, pendingImport:null};
+const S = {goals:{...DEFAULT_GOALS}, profile:null, ob:null, foods:[], routines:[], days:{}, date:today(), tab:'food', exKind:'strength', editingFood:null, progEx:null, goalsDirty:false, pendingImport:null};
 try{ const t = localStorage.getItem('fuel-iron.tab'); if(['food','train','progress','goals'].includes(t)) S.tab = t; }catch(e){}
 
 /* ---------- helpers ---------- */
@@ -432,6 +489,7 @@ function cleanDay(id, d){
 function validItems(a){return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&typeof x.name==='string'):[]}
 function apply(d){
   S.goals={...DEFAULT_GOALS,...(d.goals&&typeof d.goals==='object'?d.goals:{})};
+  S.profile=d.profile&&typeof d.profile==='object'?d.profile:null;
   S.foods=validItems(d.foods);
   S.routines=validItems(d.routines);
   S.days={};
@@ -439,7 +497,7 @@ function apply(d){
     if(/^\d{4}-\d{2}-\d{2}$/.test(k)){const c=cleanDay(k,v); if(c.foods.length||c.workouts.length) S.days[k]=c}
   }
 }
-function snapshot(){return {app:'fuel-iron', v:1, savedAt:new Date().toISOString(), goals:S.goals, foods:S.foods, routines:S.routines, days:S.days}}
+function snapshot(){return {app:'fuel-iron', v:1, savedAt:new Date().toISOString(), goals:S.goals, profile:S.profile, foods:S.foods, routines:S.routines, days:S.days}}
 function load(){
   try{ const raw=localStorage.getItem(KEY); if(raw){ apply(JSON.parse(raw)); return true } }catch(e){
     notice("Your saved log couldn't be read on this device. If you have a backup, restore it from the Goals tab.");
@@ -533,7 +591,7 @@ function renderSummary(){
     train = `<span class="tag">Training</span><span>${parts.join(' · ')}</span>`;
   }
   el.innerHTML = `
-    <div class="kcal-row"><span class="big">${fmt(t.kcal)}</span><span class="of">${kGoal?`/ ${fmt(kGoal)} kcal`:'kcal'}</span>${kStatus?`<span class="status ${kCls}">${kStatus}</span>`:''}</div>
+    <div class="kcal-row"><span class="big">${fmt(t.kcal)}</span><span class="of">${kGoal?`/ ${fmt(kGoal)} kcal`:'kcal'}${S.profile&&GOALS[S.profile.goal]?' · '+GOALS[S.profile.goal].tag.toLowerCase():''}</span>${kStatus?`<span class="status ${kCls}">${kStatus}</span>`:''}</div>
     <div class="bar"><i class="${left<0?'over':''}" style="width:${kPct}%"></i></div>
     <div class="macro-grid">${pBlock}${macro('c','Carbs',t.c,opt(g.carbs))}${macro('f','Fat',t.f,opt(g.fat))}</div>
     <div class="trainline">${train}</div>`;
@@ -728,8 +786,22 @@ function renderBackupInfo(){
   const n=Object.keys(S.days).length;
   $('backupInfo').textContent = last ? `Last saved ${fmtDate(last.slice(0,10),{day:'numeric',month:'short',year:'numeric'})}` : (n?'No backup yet':'');
 }
+function renderProfile(){
+  const p=S.profile, el=$('profileSum');
+  if(!p||p.skipped||!GOALS[p.goal]){
+    el.innerHTML='<span>Set up your profile and Fuel &amp; Iron works out your calorie and protein goals for you.</span>';
+    $('profileEdit').textContent='Set up'; return;
+  }
+  const pl=calcPlan(p);
+  el.innerHTML=`<span class="goal-chip">${GOALS[p.goal].tag}</span>
+    <span><b>${esc(wFmt(p.weightKg,p.units))}</b> · ${esc(hFmt(p.heightCm,p.units))} · ${esc(p.age)} yrs</span>
+    <span>BMI <b>${r1(pl.bmi)}</b> (${bmiCat(pl.bmi).toLowerCase()})</span>
+    <span>Maintenance <b>${fmt(pl.tdee)}</b> kcal</span>
+    ${p.targetKg?`<span>Target <b>${esc(wFmt(p.targetKg,p.units))}</b></span>`:''}`;
+  $('profileEdit').textContent='Update';
+}
 function renderGoals(){
-  fillGoalsForm(); renderBackupInfo();
+  fillGoalsForm(); renderBackupInfo(); renderProfile();
   $('libFoodsCount').textContent=S.foods.length?`${S.foods.length} saved`:'';
   $('libFoods').innerHTML=S.foods.length?[...S.foods].sort((a,b)=>a.name.localeCompare(b.name)).map(f=>`<div class="lib-row"><div><div class="fname">${esc(f.name)}</div>
       <div class="fmeta">${f.serving?esc(f.serving)+' · ':''}${fmt(num(f.kcal))} kcal · <span class="mp">P</span> ${r1(num(f.p))} · <span class="mc">C</span> ${r1(num(f.c))} · <span class="mf">F</span> ${r1(num(f.f))}</div></div>
@@ -946,7 +1018,9 @@ $('importFile').addEventListener('change',async e=>{
 $('importNo').addEventListener('click',()=>{S.pendingImport=null;$('importConfirm').hidden=true});
 $('importYes').addEventListener('click',()=>{
   if(!S.pendingImport) return;
-  apply(S.pendingImport); S.pendingImport=null; $('importConfirm').hidden=true;
+  const keepProfile=S.profile;
+  apply(S.pendingImport); if(!S.profile) S.profile=keepProfile;
+  S.pendingImport=null; $('importConfirm').hidden=true;
   S.goalsDirty=false; save(); render(); toast('Backup restored');
 });
 
@@ -965,9 +1039,193 @@ function checkDay(){const t=today(); if(t!==lastToday){ if(S.date===lastToday) S
 setInterval(checkDay,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) checkDay()});
 
+/* ---------- first-run setup: profile, BMI and goal plan ---------- */
+const ACT=[
+  {id:'sedentary',f:1.2,t:'Mostly sitting',d:'Desk job, little or no exercise'},
+  {id:'light',f:1.375,t:'Lightly active',d:'Training 1–3 days a week'},
+  {id:'moderate',f:1.55,t:'Moderately active',d:'Training 3–5 days a week'},
+  {id:'very',f:1.725,t:'Very active',d:'Hard training 6–7 days a week'},
+  {id:'extra',f:1.9,t:'Extremely active',d:'Hard daily training plus a physical job'}
+];
+const GOALS={
+  cut:{t:'Lose fat (cut)',tag:'Cutting',d:'Eat about 20% under maintenance to drop fat and keep your muscle.',adj:0.8,prot:[1.8,2.2]},
+  maintain:{t:'Maintain',tag:'Maintaining',d:'Eat at maintenance and hold your weight while you train.',adj:1,prot:[1.6,2.0]},
+  bulk:{t:'Build muscle (bulk)',tag:'Bulking',d:'Eat about 10% over maintenance for slow, lean gains.',adj:1.1,prot:[1.6,2.2]}
+};
+const OB_STEPS=['units','body','activity','goal','results'];
+const LB=0.45359237;
+function round5(n){return Math.round(n/5)*5}
+function bmiCat(b){return b<18.5?'Underweight':b<25?'Healthy range':b<30?'Overweight':'Obese'}
+function wFmt(kg,units){return units==='imperial'?`${r1(kg/LB)} lb`:`${r1(kg)} kg`}
+function ftIn(cm){const t=Math.round(cm/2.54);return [Math.floor(t/12),t%12]}
+function hFmt(cm,units){if(units==='imperial'){const [f,i]=ftIn(cm);return `${f}′${i}″`}return `${r0(cm)} cm`}
+function calcPlan(p){
+  const h=p.heightCm/100, bmi=p.weightKg/(h*h);
+  // Mifflin-St Jeor resting energy, times an activity factor = maintenance
+  const bmr=10*p.weightKg+6.25*p.heightCm-5*p.age+(p.sex==='male'?5:-161);
+  const act=ACT.find(a=>a.id===p.activity)||ACT[0], g=GOALS[p.goal]||GOALS.maintain;
+  const tdee=bmr*act.f;
+  let kcal=tdee*g.adj, floored=false;
+  const min=Math.max(p.sex==='male'?1500:1200, p.goal==='cut'?bmr:0);
+  if(kcal<min){kcal=min;floored=true}
+  kcal=Math.round(kcal/10)*10;
+  // for higher BMIs, base protein on the weight at BMI 25 so targets stay realistic
+  const refAdjusted=bmi>27, refKg=refAdjusted?25*h*h:p.weightKg;
+  const pMin=round5(refKg*g.prot[0]), pMax=round5(refKg*g.prot[1]);
+  const fat=round5(kcal*0.25/9);
+  const carbs=Math.max(0,round5((kcal-(pMin+pMax)/2*4-fat*9)/4));
+  const weeklyKg=(kcal-tdee)*7/7700;
+  let weeks=null;
+  if(p.targetKg&&Math.abs(weeklyKg)>0.02){const diff=p.targetKg-p.weightKg; if(diff*weeklyKg>0) weeks=Math.ceil(Math.abs(diff/weeklyKg))}
+  return {bmi,bmr,tdee:Math.round(tdee/10)*10,kcal,floored,pMin,pMax,fat,carbs,weeklyKg,weeks,refAdjusted,g,act};
+}
+function profileFromOb(d){
+  return {units:d.units,sex:d.sex,age:num(d.age),heightCm:num(d.heightCm),weightKg:num(d.weightKg),activity:d.activity,goal:d.goal,
+    targetKg:d.goal!=='maintain'&&d.targetKg?num(d.targetKg):null};
+}
+function openOnboarding(){
+  const editing=!!(S.profile&&!S.profile.skipped), p=editing?S.profile:{};
+  S.ob={step:0,editing,err:'',d:{units:p.units||(S.goals.unit==='lb'?'imperial':'metric'),sex:p.sex||'',age:p.age||'',heightCm:p.heightCm||'',weightKg:p.weightKg||'',activity:p.activity||'',goal:p.goal||'',targetKg:p.targetKg||''}};
+  $('onboard').hidden=false; document.documentElement.style.overflow='hidden';
+  renderOb();
+}
+function closeOnboarding(){S.ob=null;$('onboard').hidden=true;document.documentElement.style.overflow=''}
+function choice(group,val,title,desc,cur){
+  return `<button type="button" class="choice" role="radio" data-group="${group}" data-val="${val}" aria-checked="${cur===val}"><i class="rd"></i><b>${title}</b>${desc?`<span>${desc}</span>`:''}</button>`;
+}
+function obBmiText(){
+  const b=readBody();
+  if(!(b.h>=120&&b.h<=230&&b.w>=30&&b.w<=300)) return 'Fill in your height and weight to see your BMI.';
+  const bmi=b.w/((b.h/100)**2);
+  return `BMI ${r1(bmi)}: ${bmiCat(bmi).toLowerCase()}.`;
+}
+function readBody(){
+  const imp=S.ob.d.units==='imperial';
+  const h=imp?(num($('obFt').value)*12+num($('obIn').value))*2.54:num($('obH').value);
+  return {age:num($('obAge').value), h, w:num($('obW').value)*(imp?LB:1)};
+}
+function renderOb(){
+  const o=S.ob, d=o.d, step=OB_STEPS[o.step], imp=d.units==='imperial', wu=imp?'lb':'kg';
+  $('obSteps').innerHTML=OB_STEPS.map((_,i)=>`<i class="${i<=o.step?'on':''}"></i>`).join('');
+  let h='', next='Continue', back='<button type="button" class="btn" data-ob="back">Back</button>';
+  if(step==='units'){
+    h=`<h1 id="obTitle">${o.editing?'Update your profile':"Let's set you up"}</h1>
+      <p class="ob-lead">A few quick questions about you and what you're training for. Fuel &amp; Iron uses them to work out your daily calories and protein. Everything stays on this phone.</p>
+      <p class="ob-q">Which units do you use?</p>
+      <div class="choices two" role="radiogroup">${choice('units','metric','Metric','kg and cm',d.units)}${choice('units','imperial','Imperial','lb, feet and inches',d.units)}</div>`;
+    back=`<button type="button" class="btn" data-ob="skip">${o.editing?'Cancel':'Skip for now'}</button>`;
+  } else if(step==='body'){
+    const [ft,inch]=d.heightCm?ftIn(d.heightCm):['',''];
+    h=`<h1 id="obTitle">Where you're starting</h1>
+      <p class="ob-lead">Your body today. You can update it any time as things change.</p>
+      <p class="ob-q">Sex <span class="hint">(used only in the calorie formula)</span></p>
+      <div class="choices two" role="radiogroup">${choice('sex','male','Male','',d.sex)}${choice('sex','female','Female','',d.sex)}</div>
+      <div class="fields">
+        <label for="obAge">Age<input id="obAge" type="number" inputmode="numeric" min="13" max="100" placeholder="years" value="${esc(d.age)}"></label>
+        <label for="obW">Weight (${wu})<input id="obW" type="number" inputmode="decimal" step="any" placeholder="${wu}" value="${d.weightKg?r1(imp?d.weightKg/LB:d.weightKg):''}"></label>
+        ${imp?`<label class="full" for="obFt">Height<span class="ftin"><input id="obFt" type="number" inputmode="numeric" min="3" max="8" placeholder="feet" value="${ft}"><input id="obIn" type="number" inputmode="numeric" min="0" max="11" placeholder="inches" value="${inch}" aria-label="Inches"></span></label>`
+             :`<label for="obH">Height (cm)<input id="obH" type="number" inputmode="decimal" step="any" placeholder="cm" value="${d.heightCm?r1(d.heightCm):''}"></label>`}
+      </div>
+      <p class="ob-note" id="obBmi"></p>`;
+  } else if(step==='activity'){
+    h=`<h1 id="obTitle">How active are you?</h1>
+      <p class="ob-lead">Count your training and your day job. If you're between two, pick the lower one.</p>
+      <div class="choices" role="radiogroup">${ACT.map(a=>choice('activity',a.id,a.t,a.d,d.activity)).join('')}</div>`;
+  } else if(step==='goal'){
+    const tv=d.targetKg?r1(imp?d.targetKg/LB:d.targetKg):'';
+    h=`<h1 id="obTitle">What's the plan?</h1>
+      <p class="ob-lead">This sets your calorie target. You can switch later, for example from a cut to maintenance.</p>
+      <div class="choices" role="radiogroup">${Object.entries(GOALS).map(([k,g])=>choice('goal',k,g.t,g.d,d.goal)).join('')}</div>
+      <div class="fields" id="obTWrap" ${d.goal&&d.goal!=='maintain'?'':'hidden'}>
+        <label for="obT" class="full">Target weight in ${wu} (optional)<input id="obT" type="number" inputmode="decimal" step="any" placeholder="${wu}" value="${tv}"></label>
+      </div>`;
+  } else {
+    const p=profileFromOb(d), pl=calcPlan(p), pos=Math.min(100,Math.max(0,(pl.bmi-15)/25*100));
+    const wk=Math.abs(pl.weeklyKg);
+    const pace=p.goal==='maintain'?'Holds your current weight':`About ${wFmt(wk,d.units)} ${pl.weeklyKg<0?'lost':'gained'} a week`;
+    const notes=[];
+    if(p.age<18) notes.push("You're under 18, and these formulas are made for adults. Eating enough matters while you're still growing, so check with a doctor before cutting.");
+    if(p.goal==='cut'&&pl.bmi<18.5) notes.push('Your BMI is already under 18.5. Losing more weight is not recommended; maintaining or building is a safer plan.');
+    if(pl.floored) notes.push('Your target was raised to a safe minimum, so the weekly loss will be slower than a full 20% cut.');
+    h=`<h1 id="obTitle">Your plan</h1>
+      <p class="ob-lead">${pl.g.tag} · ${esc(pl.act.t.toLowerCase())} · ${esc(wFmt(p.weightKg,d.units))}, ${esc(hFmt(p.heightCm,d.units))}</p>
+      <div class="card bmi">
+        <div class="res-row"><div class="k">BMI<small>${bmiCat(pl.bmi)}</small></div><div class="v">${r1(pl.bmi)}</div></div>
+        <div class="bmi-wrap"><div class="bmi-bar"><i></i><i></i><i></i><i></i></div><span class="bmi-mark" style="left:${pos}%"></span></div>
+        <div class="bmi-scale" style="position:relative;height:14px"><span style="position:absolute;left:14%;transform:translateX(-50%)">18.5</span><span style="position:absolute;left:40%;transform:translateX(-50%)">25</span><span style="position:absolute;left:60%;transform:translateX(-50%)">30</span></div>
+        <p class="hint">BMI can't tell muscle from fat, so it often reads high for people who lift.</p>
+      </div>
+      <div class="card res">
+        <div class="res-row"><div class="k">Maintenance<small>Calories that hold your weight</small></div><div class="v">${fmt(pl.tdee)}<small>kcal</small></div></div>
+        <div class="res-row hero"><div class="k">Daily target<small>${pace}</small></div><div class="v">${fmt(pl.kcal)}<small>kcal</small></div></div>
+        <div class="res-row"><div class="k">Protein<small>${pl.g.prot[0]}–${pl.g.prot[1]} g per kg${pl.refAdjusted?' of a healthy reference weight':' of body weight'}</small></div><div class="v">${pl.pMin}–${pl.pMax}<small>g</small></div></div>
+        <div class="res-row"><div class="k">Carbs<small>What's left after protein and fat</small></div><div class="v">${pl.carbs}<small>g</small></div></div>
+        <div class="res-row"><div class="k">Fat<small>About 25% of calories</small></div><div class="v">${pl.fat}<small>g</small></div></div>
+        ${pl.weeks?`<div class="res-row"><div class="k">Reaching ${esc(wFmt(p.targetKg,d.units))}<small>At this pace</small></div><div class="v">~${pl.weeks}<small>weeks</small></div></div>`:''}
+      </div>
+      ${notes.map(n=>`<p class="ob-note warn">${n}</p>`).join('')}
+      <p class="ob-note">These are starting estimates. Weigh yourself a few times a week, and if the trend isn't moving as planned after 2–3 weeks, adjust by 100–200 kcal. Update your profile any time from the Goals tab.</p>`;
+    next='Use this plan';
+  }
+  $('obForm').innerHTML=`${h}${o.err?`<p class="ob-err" role="alert">${esc(o.err)}</p>`:''}
+    <div class="ob-actions">${back}<button type="submit" class="btn primary">${next}</button></div>`;
+  if(step==='body') $('obBmi').textContent=obBmiText();
+}
+$('obForm').addEventListener('click',e=>{
+  const c=e.target.closest('.choice');
+  if(c){
+    S.ob.d[c.dataset.group]=c.dataset.val; S.ob.err='';
+    $('obForm').querySelectorAll(`.choice[data-group="${c.dataset.group}"]`).forEach(b=>b.setAttribute('aria-checked',String(b===c)));
+    if(c.dataset.group==='goal'){const w=$('obTWrap'); if(w) w.hidden=c.dataset.val==='maintain'}
+    const err=$('obForm').querySelector('.ob-err'); if(err) err.remove();
+    return;
+  }
+  const b=e.target.closest('[data-ob]'); if(!b) return;
+  if(b.dataset.ob==='back'){S.ob.err='';S.ob.step--;renderOb();$('onboard').scrollTop=0}
+  if(b.dataset.ob==='skip'){
+    if(!S.ob.editing){S.profile={skipped:true};save()}
+    closeOnboarding(); render();
+  }
+});
+$('obForm').addEventListener('input',()=>{if(S.ob&&OB_STEPS[S.ob.step]==='body') $('obBmi').textContent=obBmiText()});
+$('obForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const o=S.ob, d=o.d, step=OB_STEPS[o.step];
+  let err='';
+  if(step==='body'){
+    const b=readBody();
+    if(!d.sex) err='Choose male or female so the calorie formula is right.';
+    else if(!(b.age>=13&&b.age<=100)) err='Enter your age (13 to 100).';
+    else if(!(b.w>=30&&b.w<=300)) err=`Enter your weight in ${d.units==='imperial'?'pounds':'kilograms'}.`;
+    else if(!(b.h>=120&&b.h<=230)) err=d.units==='imperial'?'Enter your height in feet and inches.':'Enter your height in centimetres.';
+    else {d.age=Math.round(b.age);d.heightCm=Math.round(b.h*10)/10;d.weightKg=Math.round(b.w*100)/100}
+  } else if(step==='activity'){
+    if(!d.activity) err='Pick the option closest to your week.';
+  } else if(step==='goal'){
+    if(!d.goal) err='Pick a goal.';
+    else if(d.goal!=='maintain'){
+      const raw=$('obT').value.trim(), t=raw===''?'':num(raw)*(d.units==='imperial'?LB:1);
+      if(t!==''&&!(t>=30&&t<=300)) err='That target weight looks off. Leave it empty or enter a realistic number.';
+      else d.targetKg=t===''?'':Math.round(t*100)/100;
+    }
+  } else if(step==='results'){
+    const p=profileFromOb(d), pl=calcPlan(p);
+    S.profile={...p,updatedAt:new Date().toISOString()};
+    S.goals={kcal:pl.kcal,proteinMin:pl.pMin,proteinMax:pl.pMax,carbs:pl.carbs,fat:pl.fat,unit:d.units==='imperial'?'lb':'kg'};
+    S.goalsDirty=false; save(); closeOnboarding(); render();
+    toast(`Plan saved: ${fmt(pl.kcal)} kcal, ${pl.pMin}–${pl.pMax} g protein`);
+    return;
+  }
+  o.err=err;
+  if(!err) o.step++;
+  renderOb(); if(!err) $('onboard').scrollTop=0;
+});
+$('profileEdit').addEventListener('click',openOnboarding);
+
 /* ---------- start ---------- */
 if(!load()){ S.foods=SEED_FOODS.map(f=>({...f})); save(); }
 render();
+if(!S.profile) openOnboarding();
 if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
