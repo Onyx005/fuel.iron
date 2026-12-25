@@ -212,12 +212,32 @@ input[type="number"]{font-variant-numeric:tabular-nums}
   background:var(--ink);color:var(--bg);border-radius:10px;padding:11px 15px;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.18)}
 .toast button{background:none;border:0;color:var(--toast-act);font:700 14px var(--body);cursor:pointer;padding:0}
 
-/* Photo meals */
-.snap-cta{display:flex;align-items:center;gap:12px}
-.snap-cta > div{flex:1;min-width:0}
+/* Quick log: photo, barcode, search */
 .snap-cta h2{margin-bottom:2px}
-.cam{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px}
-.cam svg{width:20px;height:20px;flex:none}
+.quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:76px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--ink);font:600 14px var(--body);cursor:pointer;-webkit-user-select:none;user-select:none}
+.qa:hover{border-color:var(--ink)}
+.qa svg{width:26px;height:26px}
+.search-row{display:flex;gap:8px}
+.search-row input{flex:1}
+.results{display:grid;border-top:1px solid var(--line)}
+.res-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;padding:10px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;width:100%}
+.res-item:hover{background:var(--surface-2)}
+.res-item b{font-weight:600;overflow-wrap:anywhere}
+.res-item .sub{grid-column:1;font-size:13px;color:var(--muted)}
+.res-item .kc{grid-row:1 / span 2;grid-column:2;font-family:var(--display);font-size:20px;font-weight:800;text-align:right;white-space:nowrap}
+.res-item .kc small{font-family:var(--body);font-size:11px;font-weight:500;color:var(--muted);display:block}
+.src-tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:var(--muted);margin-right:4px}
+.amount-chips{display:flex;gap:8px;flex-wrap:wrap}
+.prod-macros{font-size:15px;font-variant-numeric:tabular-nums}
+.prod-macros b{font-family:var(--display);font-size:30px;font-weight:800}
+.quick-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.quick-tabs button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:5px 12px;font:600 13px var(--body);cursor:pointer}
+.quick-tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.meal-head .link{font-family:var(--body);font-size:13px;text-transform:none;letter-spacing:0;padding:0}
+.meal-head-r{display:flex;gap:12px;align-items:baseline}
+.save-meal{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+.save-meal input{flex:1}
 .snap-head{display:flex;gap:12px;align-items:center}
 .snap-head p{margin:0;flex:1;min-width:0}
 .snap-thumb{width:76px;height:76px;border-radius:10px;object-fit:cover;flex:none;background:var(--surface-2)}
@@ -336,11 +356,14 @@ input[type="number"]{font-variant-numeric:tabular-nums}
   <!-- FOOD -->
   <section id="panel-food" class="panel" role="tabpanel">
     <div class="card" id="snapCard">
-      <div class="snap-cta">
-        <div><h2>Snap a meal</h2><p class="hint" id="snapHint"></p></div>
-        <label class="btn primary cam" for="snapFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Photo</label>
-        <input type="file" id="snapFile" accept="image/*" hidden>
+      <div class="snap-cta"><h2>Quick log</h2><p class="hint" id="snapHint"></p></div>
+      <div class="quick-actions">
+        <label class="qa" for="snapFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Photo</label>
+        <label class="qa" for="barcodeFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a1 1 0 0 1 1-1h2M18 4h2a1 1 0 0 1 1 1v2M21 17v2a1 1 0 0 1-1 1h-2M6 20H4a1 1 0 0 1-1-1v-2"/><path d="M7 8v8M10 8v8M12.5 8v8M15 8v8M17 8v8"/></svg>Barcode</label>
+        <button type="button" class="qa" id="searchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Search</button>
       </div>
+      <input type="file" id="snapFile" accept="image/*" hidden>
+      <input type="file" id="barcodeFile" accept="image/*" capture="environment" hidden>
       <div id="snapBody" class="panel" hidden></div>
     </div>
     <form id="foodForm" class="card" autocomplete="off">
@@ -366,7 +389,12 @@ input[type="number"]{font-variant-numeric:tabular-nums}
       </div>
     </form>
     <div class="card">
-      <div class="sec-head"><h3>My foods</h3><span class="sub">Tap one to add a serving to the meal above</span></div>
+      <div class="sec-head"><h3>Quick add</h3><span class="sub">Tap to add to the meal picked above</span></div>
+      <div class="quick-tabs" role="group" aria-label="Quick add list">
+        <button type="button" data-qt="recent" aria-pressed="true">Recent</button>
+        <button type="button" data-qt="foods" aria-pressed="false">My foods</button>
+        <button type="button" data-qt="meals" aria-pressed="false">Saved meals</button>
+      </div>
       <div id="quickFoods" class="chips"></div>
     </div>
     <div id="foodLog" class="panel"></div>
@@ -441,6 +469,19 @@ input[type="number"]{font-variant-numeric:tabular-nums}
       <div class="btns" id="aiKeyActions" hidden><button type="button" class="btn" id="aiRemove">Remove key</button></div>
       <p class="hint">The key is stored only on this phone and is not included in backups. You can set a monthly spend limit in the Anthropic Console. Without a key you can still snap a photo and type what it is.</p>
     </div>
+    <div class="card" id="usdaCard">
+      <div class="sec-head"><h3>Food search</h3><span class="key-status end" id="usdaStatus"></span></div>
+      <p class="hint">Search uses two free databases: Open Food Facts for packaged and branded food, and USDA FoodData Central for plain foods like rice, eggs and meat. USDA's shared demo key only allows a few searches an hour. For more, get a free personal key at api.data.gov/signup (just an email address) and paste it here.</p>
+      <form id="usdaForm" class="row" autocomplete="off">
+        <label for="usdaKey" class="grow">USDA key (optional)<input id="usdaKey" type="password" autocomplete="off" spellcheck="false" placeholder="40-character key"></label>
+        <button class="btn" type="submit">Save key</button>
+      </form>
+      <div class="btns" id="usdaKeyActions" hidden><button type="button" class="btn" id="usdaRemove">Use the demo key</button></div>
+    </div>
+    <div class="card">
+      <div class="sec-head"><h3>Saved meals</h3><span class="sub" id="libMealsCount"></span></div>
+      <div id="libMeals"></div>
+    </div>
     <div class="card">
       <div class="sec-head"><h3>My foods</h3><span class="sub" id="libFoodsCount"></span></div>
       <div id="libFoods"></div>
@@ -483,7 +524,7 @@ const MEALS = [['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner'],[
 const $ = id => document.getElementById(id);
 const nf = new Intl.NumberFormat();
 
-const S = {goals:{...DEFAULT_GOALS}, profile:null, ob:null, foods:[], routines:[], days:{}, date:today(), tab:'food', exKind:'strength', editingFood:null, progEx:null, goalsDirty:false, pendingImport:null};
+const S = {goals:{...DEFAULT_GOALS}, profile:null, ob:null, foods:[], routines:[], meals:[], days:{}, date:today(), quickTab:'recent', savingMeal:null, tab:'food', exKind:'strength', editingFood:null, progEx:null, goalsDirty:false, pendingImport:null};
 try{ const t = localStorage.getItem('fuel-iron.tab'); if(['food','train','progress','goals'].includes(t)) S.tab = t; }catch(e){}
 
 /* ---------- helpers ---------- */
@@ -539,12 +580,13 @@ function apply(d){
   S.profile=d.profile&&typeof d.profile==='object'?d.profile:null;
   S.foods=validItems(d.foods);
   S.routines=validItems(d.routines);
+  S.meals=validItems(d.meals).filter(m=>Array.isArray(m.items));
   S.days={};
   for(const [k,v] of Object.entries(d.days&&typeof d.days==='object'?d.days:{})){
     if(/^\d{4}-\d{2}-\d{2}$/.test(k)){const c=cleanDay(k,v); if(c.foods.length||c.workouts.length) S.days[k]=c}
   }
 }
-function snapshot(){return {app:'fuel-iron', v:1, savedAt:new Date().toISOString(), goals:S.goals, profile:S.profile, foods:S.foods, routines:S.routines, days:S.days}}
+function snapshot(){return {app:'fuel-iron', v:1, savedAt:new Date().toISOString(), goals:S.goals, profile:S.profile, foods:S.foods, routines:S.routines, meals:S.meals, days:S.days}}
 function load(){
   try{ const raw=localStorage.getItem(KEY); if(raw){ apply(JSON.parse(raw)); return true } }catch(e){
     notice("Your saved log couldn't be read on this device. If you have a backup, restore it from the Goals tab.");
@@ -655,9 +697,29 @@ function renderDatalists(){
 }
 
 /* Food */
+function recentFoods(limit=16){
+  const seen=new Map();
+  for(const d of Object.keys(S.days).sort().reverse()){
+    const foods=S.days[d].foods;
+    for(let i=foods.length-1;i>=0;i--){const f=foods[i],k=key(f.name); if(seen.has(k)) seen.get(k).n++; else seen.set(k,{f,n:1})}
+  }
+  return [...seen.values()].slice(0,limit);
+}
 function renderQuickFoods(){
+  const el=$('quickFoods'), t=S.quickTab;
+  document.querySelectorAll('.quick-tabs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.qt===t)));
+  if(t==='recent'){
+    const list=recentFoods();
+    el.innerHTML=list.length?list.map(({f,n},i)=>`<button type="button" class="chip-btn" data-recent="${i}">${esc(f.name)} <small>${num(f.qty)!==1?r1(num(f.qty))+' × ':''}${fmt(num(f.kcal)*num(f.qty))} kcal${n>1?` · ×${n}`:''}</small></button>`).join('')
+      :'<p class="empty">Foods you log show up here, most recent first, so your usual foods are always one tap away.</p>';
+    return;
+  }
+  if(t==='meals'){
+    el.innerHTML=S.meals.length?S.meals.map(m=>{const tt=foodTotals(m.items);return `<button type="button" class="chip-btn routine" data-meal="${esc(m.id)}">${esc(m.name)} <small>${m.items.length} items · ${fmt(tt.kcal)} kcal</small></button>`}).join('')
+      :'<p class="empty">Log a meal you eat often, then tap "Save as meal" next to it in your log. After that it is one tap here.</p>';
+    return;
+  }
   const q=key($('fName').value);
-  const el=$('quickFoods');
   if(!S.foods.length){el.innerHTML='<p class="empty">Foods you save show up here. Tick "Save to My foods" when you add something you eat often.</p>';return}
   let list=[...S.foods].sort((a,b)=>a.name.localeCompare(b.name));
   if(q && !S.editingFood) {const f=list.filter(x=>key(x.name).includes(q)); if(f.length) list=f;}
@@ -676,7 +738,9 @@ function renderFoodLog(){
     const items=d.foods.filter(f=>(f.meal||'snack')===m);
     if(!items.length) return '';
     const tt=foodTotals(items);
-    return `<div class="meal"><div class="meal-head">${label}<span>${fmt(tt.kcal)} kcal · ${fmt(tt.p)} g protein</span></div>
+    const saving=S.savingMeal===m;
+    return `<div class="meal"><div class="meal-head">${label}<span class="meal-head-r"><span>${fmt(tt.kcal)} kcal · ${fmt(tt.p)} g protein</span>${saving?'':`<button type="button" class="link" data-save-meal="${m}">Save as meal</button>`}</span></div>
+      ${saving?`<form class="save-meal live" data-save-form="${m}"><input id="saveMealName" maxlength="40" aria-label="Meal name" value="${esc('My '+label.toLowerCase())}"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-save-cancel>Cancel</button></form>`:''}
       ${items.map(f=>{const q=num(f.qty);return `<div class="frow">
         <div class="fmain">${f.photo?`<img class="fthumb" data-photo="${esc(f.photo)}" alt="">`:''}<div><div class="fname">${esc(f.name)}</div>
           <div class="fmeta">${q!==1?`${r1(q)} × `:''}${f.serving?esc(f.serving)+' · ':''}<span class="mp">P</span> ${fmt(num(f.p)*q)} · <span class="mc">C</span> ${fmt(num(f.c)*q)} · <span class="mf">F</span> ${fmt(num(f.f)*q)}</div></div></div>
@@ -863,7 +927,18 @@ function renderGoals(){
       <div class="fmeta">${esc((r.exercises||[]).map(e=>e.name).join(', '))}</div></div>
       <button type="button" class="icon danger" data-del-routine="${esc(r.id)}" aria-label="Delete routine ${esc(r.name)}">&times;</button></div>`).join('')
     :'<p class="empty">No routines yet. Log a workout, then save it as a routine from the Training tab.</p>';
+  $('libMealsCount').textContent=S.meals.length?`${S.meals.length} saved`:'';
+  $('libMeals').innerHTML=S.meals.length?S.meals.map(m=>`<div class="lib-row"><div><div class="fname">${esc(m.name)}</div>
+      <div class="fmeta">${fmt(foodTotals(m.items).kcal)} kcal · ${esc(m.items.map(i=>i.name).join(', '))}</div></div>
+      <button type="button" class="icon danger" data-del-meal="${esc(m.id)}" aria-label="Delete saved meal ${esc(m.name)}">&times;</button></div>`).join('')
+    :'<p class="empty">No saved meals yet. Tap "Save as meal" next to a meal in your food log.</p>';
 }
+$('libMeals').addEventListener('click',e=>{
+  const b=e.target.closest('[data-del-meal]'); if(!b) return;
+  const i=S.meals.findIndex(x=>x.id===b.dataset.delMeal); if(i<0) return;
+  const removed=S.meals[i]; S.meals=S.meals.filter((_,j)=>j!==i); save(); render();
+  toast(`Deleted ${removed.name}`,'Undo',()=>{S.meals=[...S.meals,removed];save();render()});
+});
 
 /* ---------- events ---------- */
 document.querySelector('.tabs').addEventListener('click',e=>{
@@ -883,7 +958,7 @@ fEls.fMeal.value=defaultMeal();
 function autoKcal(){const k=r0(num(fEls.fP.value)*4+num(fEls.fC.value)*4+num(fEls.fF.value)*9);fEls.fKcal.placeholder=k?`≈ ${k}`:'auto'}
 ['fP','fC','fF'].forEach(id=>fEls[id].addEventListener('input',autoKcal));
 fEls.fName.addEventListener('input',()=>{
-  const m=S.foods.find(f=>key(f.name)===key(fEls.fName.value));
+  const m=S.foods.find(f=>key(f.name)===key(fEls.fName.value))||DISHES.find(f=>key(f.name)===key(fEls.fName.value));
   if(m && !S.editingFood){fEls.fServing.value=m.serving||'';fEls.fKcal.value=m.kcal??'';fEls.fP.value=m.p??'';fEls.fC.value=m.c??'';fEls.fF.value=m.f??'';autoKcal()}
   renderQuickFoods();
 });
@@ -914,15 +989,45 @@ $('foodForm').addEventListener('submit',e=>{
   resetFoodForm(); render();
   if(!editing) fEls.fName.blur();
 });
+document.querySelector('.quick-tabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-qt]'); if(!b) return;
+  S.quickTab=b.dataset.qt; try{localStorage.setItem('fuel-iron.quickTab',S.quickTab)}catch(err){} renderQuickFoods();
+});
+try{const qt=localStorage.getItem('fuel-iron.quickTab'); if(['recent','foods','meals'].includes(qt)) S.quickTab=qt}catch(e){}
+function mealName(m){return MEALS.find(x=>x[0]===m)[1].toLowerCase()}
 $('quickFoods').addEventListener('click',e=>{
+  const meal=fEls.fMeal.value;
+  const r=e.target.closest('[data-recent]');
+  if(r){
+    const it=recentFoods()[+r.dataset.recent]; if(!it) return; const f=it.f;
+    updateDay(S.date,d=>d.foods.push({id:uid(),meal,name:f.name,serving:f.serving||'',qty:num(f.qty)||1,kcal:num(f.kcal),p:num(f.p),c:num(f.c),f:num(f.f)}));
+    toast(`Added ${f.name} to ${mealName(meal)}`); return;
+  }
+  const m=e.target.closest('[data-meal]');
+  if(m){
+    const sm=S.meals.find(x=>x.id===m.dataset.meal); if(!sm) return;
+    updateDay(S.date,d=>{for(const it of sm.items) d.foods.push({...clone(it),id:uid(),meal})});
+    toast(`Added ${sm.name} to ${mealName(meal)}`); return;
+  }
   const b=e.target.closest('[data-food]'); if(!b) return;
   const f=S.foods.find(x=>x.id===b.dataset.food); if(!f) return;
-  const meal=fEls.fMeal.value;
   updateDay(S.date,d=>d.foods.push({id:uid(),meal,name:f.name,serving:f.serving||'',qty:1,kcal:num(f.kcal),p:num(f.p),c:num(f.c),f:num(f.f)}));
-  toast(`Added ${f.name} to ${MEALS.find(m=>m[0]===meal)[1].toLowerCase()}`);
+  toast(`Added ${f.name} to ${mealName(meal)}`);
   if(fEls.fName.value){fEls.fName.value='';renderQuickFoods()}
 });
+$('foodLog').addEventListener('submit',e=>{
+  const fm=e.target.closest('[data-save-form]'); if(!fm) return;
+  e.preventDefault();
+  const name=$('saveMealName').value.trim(); if(!name){$('saveMealName').focus();return}
+  const items=getDay(S.date).foods.filter(f=>(f.meal||'snack')===fm.dataset.saveForm).map(({id,photo,meal,...rest})=>clone(rest));
+  const i=S.meals.findIndex(x=>key(x.name)===key(name)), sm={id:i>=0?S.meals[i].id:uid(),name,items};
+  if(i>=0) S.meals[i]=sm; else S.meals.push(sm);
+  S.savingMeal=null; save(); render(); toast(`Saved "${name}". Find it under Quick add → Saved meals.`);
+});
 $('foodLog').addEventListener('click',e=>{
+  const sv=e.target.closest('[data-save-meal]');
+  if(sv){S.savingMeal=sv.dataset.saveMeal;renderFoodLog();const inp=$('saveMealName');inp.focus();inp.select();return}
+  if(e.target.closest('[data-save-cancel]')){S.savingMeal=null;renderFoodLog();return}
   if(e.target.closest('#copyYesterday')){
     const y=getDay(addDays(S.date,-1));
     updateDay(S.date,d=>{for(const f of y.foods) d.foods.push({...clone(f),id:uid()})}); toast(`Copied ${y.foods.length} items`);
@@ -1115,7 +1220,64 @@ const DISHES=[
   ['Shakshuka','1 portion (2 eggs)',330,16,18,22],['Avocado toast','1 slice',260,6,25,15],
   ['Pancakes with syrup','3 medium',520,10,90,13],['Porridge with milk and banana','1 bowl',380,13,66,8],
   ['Granola with yogurt','1 bowl',400,15,55,13],['Protein shake (whey with milk)','1 shake',250,33,15,6],
-  ['Sushi, salmon nigiri','1 piece',60,3,9,1.2],['Sushi roll','6 pieces',300,9,50,6]
+  ['Sushi, salmon nigiri','1 piece',60,3,9,1.2],['Sushi roll','6 pieces',300,9,50,6],
+  // breakfast
+  ['Full English breakfast','1 plate',800,40,45,50],['Bacon','2 rashers',140,10,0,11],['Boiled egg','1 large',78,6.3,0.6,5.3],
+  ['Fried egg','1 large',90,6.3,0.4,7],['Toast with butter','1 slice',130,3,15,6],['Peanut butter toast','1 slice',290,11,22,18],
+  ['Bagel with cream cheese','1 bagel',360,12,55,10],['Croissant','1 medium',230,5,26,12],['French toast','2 slices',300,11,32,14],
+  ['Waffles with syrup','2 waffles',450,9,70,15],['Cereal with milk','1 bowl',250,9,45,4],['Overnight oats','1 jar',350,14,50,10],
+  ['Greek yogurt with honey','1 bowl (200 g)',210,18,24,4],['Fruit smoothie','1 glass (400 ml)',280,9,55,3],['Acai bowl','1 bowl',450,7,75,14],
+  ['Breakfast burrito','1 burrito',550,25,45,30],['Eggs Benedict','2 halves',620,28,35,40],
+  // lunch and light meals
+  ['BLT sandwich','1 sandwich',500,20,40,28],['Club sandwich','1 sandwich',600,35,45,30],['Ham and cheese sandwich','1 sandwich',420,24,38,18],
+  ['Grilled cheese sandwich','1 sandwich',450,17,35,27],['Egg mayo sandwich','1 sandwich',400,15,38,20],['Chicken wrap','1 wrap',500,32,45,20],
+  ['Hot dog','1 with bun',300,11,24,18],['Chicken quesadilla','1 whole',650,40,45,34],['Beef tacos','2 tacos',420,22,30,22],
+  ['Fish tacos','2 tacos',450,24,40,20],['Nachos with cheese','1 plate',750,20,75,42],['Chicken burrito bowl','1 bowl',650,42,70,20],
+  ['Tomato soup','1 bowl (300 ml)',180,4,25,7],['Chicken noodle soup','1 bowl',190,12,22,5],['Lentil soup','1 bowl',280,16,40,6],
+  ['Jacket potato with beans and cheese','1 potato',550,22,85,14],['Cobb salad','1 bowl',550,38,12,40],['Tuna salad','1 bowl',350,30,12,20],
+  ['Grilled chicken salad','1 bowl',350,35,12,18],['Quinoa salad','1 bowl',400,12,50,16],['Sausage roll','1 roll',330,8,25,22],
+  ['Meat pie','1 pie',450,14,38,27],['Cornish pasty','1 pasty',650,16,65,36],['Pulled pork sandwich','1 sandwich',600,35,55,25],
+  // dinners
+  ['Roast chicken dinner','1 plate',750,50,60,32],['Roast beef dinner','1 plate',800,50,70,32],["Shepherd's pie",'1 portion (350 g)',450,25,40,20],
+  ['Chilli con carne with rice','1 plate',650,35,75,20],['Beef stew','1 bowl',400,30,30,16],['Chicken alfredo pasta','1 plate',900,45,85,42],
+  ['Spaghetti carbonara','1 plate',750,30,80,32],['Penne arrabbiata','1 plate',500,14,85,12],['Pesto pasta','1 plate',650,18,80,28],
+  ['Mushroom risotto','1 plate',550,14,75,20],['Spaghetti and meatballs','1 plate',750,35,85,28],['Chicken parmesan','1 portion',650,50,30,35],
+  ['Salmon with potatoes and vegetables','1 plate',600,38,45,28],['Pork chop with mash','1 plate',700,42,45,38],['Steak and chips','1 plate',900,55,60,48],
+  ['Grilled fish with rice','1 plate',500,38,60,10],['Chicken fajitas','2 fajitas',600,38,55,24],['Chicken enchiladas','2 enchiladas',700,38,50,38],
+  ['Chicken tikka masala with rice','1 plate',800,40,85,32],['Butter chicken with naan','1 plate',900,42,75,45],['Dal with rice','1 plate',500,18,85,9],
+  ['Chana masala with rice','1 plate',550,18,90,12],['Chicken biryani','1 plate',650,32,80,22],['Naan bread','1 naan',260,9,45,5],
+  ['Samosa','1 samosa',260,4,24,17],['Sweet and sour chicken with rice','1 plate',750,30,110,20],['Kung pao chicken with rice','1 plate',700,35,75,28],
+  ['Chicken chow mein','1 plate',600,30,70,22],['Pork dumplings','6 pieces',400,18,40,18],['Spring rolls','2 rolls',300,6,30,18],
+  ['Teriyaki chicken with rice','1 plate',650,38,85,14],['Katsu curry','1 plate',900,35,110,35],['Bibimbap','1 bowl',600,25,80,18],
+  ['Korean fried chicken','6 pieces',700,40,40,42],['Beef pho','1 bowl',450,30,60,8],['Thai green curry with rice','1 plate',700,25,75,34],
+  ['Massaman curry with rice','1 plate',800,30,80,40],['Chicken satay','4 skewers',350,32,8,20],['Nasi goreng','1 plate',650,22,80,25],
+  ['Chicken adobo with rice','1 plate',650,35,70,24],['Jollof rice with chicken','1 plate',700,35,85,22],['Chicken shawarma plate','1 plate',800,45,70,36],
+  ['Hummus with pita bread','1 plate',350,10,45,15],['Hummus','2 tbsp (30 g)',80,2.4,4.5,6],['Falafel','4 pieces',300,12,30,16],
+  ['Doner kebab in pitta','1 kebab',700,35,55,38],['Chicken kebab with rice','1 plate',700,45,70,25],['Kabsa (chicken and rice)','1 plate',750,40,85,26],
+  ['Couscous with vegetables','1 plate',400,12,70,8],['Moussaka','1 portion',550,25,30,36],['Paella','1 plate',600,30,70,20],
+  ['Spanish omelette','1 slice',250,8,18,16],['Chicken wings','6 wings',500,42,2,36],['BBQ ribs','half rack',800,50,25,55],
+  ['Fried chicken','2 pieces',500,38,18,30],['Chicken tenders','4 pieces',420,28,25,22],['Veggie burger','1 burger',450,18,50,18],
+  ['Double cheeseburger','1 burger',750,45,40,45],
+  // sides and staples
+  ['Onion rings','medium portion',400,5,45,22],['Mashed potatoes','1 cup (210 g)',240,4,35,9],['Roast potatoes','1 portion (200 g)',300,5,45,12],
+  ['Boiled potatoes','200 g',170,4,38,0.2],['Baked sweet potato','1 medium',115,2.5,27,0.2],['Brown rice, cooked','1 cup (195 g)',215,5,45,1.8],
+  ['Pasta, cooked','1 cup (140 g)',220,8,43,1.3],['Quinoa, cooked','1 cup (185 g)',220,8,39,3.5],['Garden salad with dressing','1 bowl',150,2,10,12],
+  ['Steamed vegetables','1 cup',60,3,11,0.5],['Garlic bread','2 slices',300,7,35,15],['Coleslaw','1 portion (100 g)',150,1,13,11],
+  // snacks and desserts
+  ['Protein bar','1 bar (60 g)',220,20,22,8],['Granola bar','1 bar',190,4,29,7],['Almonds','30 g',175,6,6,15],['Mixed nuts','30 g',180,5,6,16],
+  ['Crisps','1 bag (25 g)',130,1.5,13,8],['Chocolate bar','1 bar (45 g)',240,3,26,14],['Cookie','1 large',220,2.5,30,10],
+  ['Blueberry muffin','1 muffin',420,6,60,17],['Glazed donut','1 donut',260,3,31,14],['Ice cream','2 scoops',270,5,32,14],
+  ['Cheesecake','1 slice',400,7,32,28],['Brownie','1 piece',230,3,30,12],['Popcorn, salted','30 g',160,2.6,17,9],
+  ['Rice cakes','2 cakes',70,1.4,15,0.5],['Cottage cheese','1 cup (225 g)',185,24,11,5],['Beef jerky','30 g',120,10,3,7],
+  ['Cheddar cheese','30 g',120,7,0.4,10],
+  // fruit
+  ['Apple','1 medium',95,0.5,25,0.3],['Orange','1 medium',62,1.2,15,0.2],['Grapes','1 cup',104,1,27,0.2],['Strawberries','1 cup',50,1,12,0.5],
+  ['Mango','1 cup',100,1.4,25,0.6],['Dates','3 dates',200,1.8,54,0.3],
+  // drinks
+  ['Coffee with milk','1 mug',40,2,4,1.5],['Latte','1 medium (350 ml)',190,12,18,7],['Cappuccino','1 medium',130,8,12,5],
+  ['Tea with milk and sugar','1 mug',50,1,8,1],['Orange juice','1 glass (250 ml)',110,2,26,0.5],['Cola','1 can (330 ml)',140,0,35,0],
+  ['Energy drink','1 can (250 ml)',110,0,28,0],['Whole milk','1 glass (250 ml)',160,8,12,9],['Bubble tea','1 large (500 ml)',350,3,65,8],
+  ['Beer','1 pint (568 ml)',240,2,20,0],['Red wine','1 glass (175 ml)',150,0,4,0]
 ].map(([name,serving,kcal,p,c,f])=>({name,serving,kcal,p,c,f}));
 const MEAL_SCHEMA={type:'object',additionalProperties:false,required:['recognized','dishes','note'],properties:{
   recognized:{type:'boolean'},
@@ -1238,7 +1400,7 @@ function toManualForm(s){
 }
 function renderSnap(){
   const s=S.snap, body=$('snapBody');
-  $('snapHint').textContent=hasKey()?'Take or pick a photo and Fuel & Iron works out what is on the plate.':'Take or pick a photo, then type what it is. Add an API key in Goals to have dishes recognised for you.';
+  $('snapHint').textContent=hasKey()?'Snap your plate and Claude works out what is on it, scan a barcode on packaged food, or search foods.':'Snap your plate and say what it is, scan a barcode on packaged food, or search foods.';
   body.hidden=!s; if(!s){body.innerHTML='';return}
   const head=msg=>`<div class="snap-head">${s.thumbUrl?`<img class="snap-thumb" src="${s.thumbUrl}" alt="Your meal photo">`:''}<p>${msg}</p></div>`;
   if(s.status==='loading'){body.innerHTML=head('<span class="pulse"></span>Opening photo…');return}
@@ -1250,8 +1412,38 @@ function renderSnap(){
         <label for="snapName" class="full">Dish<input id="snapName" list="dishList" maxlength="80" placeholder="e.g. Chicken curry with rice" value="${esc(s.typed.name)}"></label>
         <label for="snapServ">Servings<input id="snapServ" type="number" inputmode="decimal" step="any" min="0" value="${esc(s.typed.servings)}"></label>
       </div>
-      <p class="hint">${hasKey()?'Claude estimates the nutrition for the dish you type.':'Fuel & Iron looks in My foods and a list of common dishes. If it is not there, you enter the numbers.'}</p>
+      <p class="hint">${hasKey()?'Claude estimates the nutrition for the dish you type.':'Fuel & Iron looks in My foods and a list of common dishes first, then searches the free food databases.'}</p>
       <div class="btns"><button type="button" class="btn" data-snap="cancel">Cancel</button>${hasKey()&&s.b64&&s.err?'<button type="button" class="btn" data-snap="retry">Try photo again</button>':''}<button type="button" class="btn primary" data-snap="typed">Next</button></div>`;
+    return;
+  }
+  if(s.status==='barcode'){
+    body.innerHTML=s.reading?head('<span class="pulse"></span><span class="snap-msg">Reading barcode…</span>')
+      :head(`<span class="snap-msg${s.err?' err':''}">${esc(s.err||'Type the numbers under the barcode.')}</span>`)+`
+      <div class="search-row"><input id="bcCode" inputmode="numeric" maxlength="14" placeholder="e.g. 5000159484695" aria-label="Barcode number" value="${esc(s.code||'')}"><button type="button" class="btn primary" data-snap="bc-look">Look up</button></div>
+      <div class="btns"><button type="button" class="btn" data-snap="cancel">Cancel</button><label class="btn" for="barcodeFile" style="display:inline-flex;align-items:center">Scan again</label><button type="button" class="btn" data-snap="to-search">Search by name</button></div>`;
+    return;
+  }
+  if(s.status==='looking'){body.innerHTML=head(`<span class="pulse"></span><span class="snap-msg">Looking up ${esc(s.code)}…</span>`);return}
+  if(s.status==='search'){
+    body.innerHTML=(s.thumbUrl?head(`<span class="snap-msg${s.err?' err':''}">${esc(s.err||'Pick what you ate')}</span>`):(s.err?`<p class="snap-msg err">${esc(s.err)}</p>`:''))+`
+      <form class="search-row" data-search-form><input id="searchQ" type="search" enterkeyhint="search" maxlength="80" placeholder="e.g. cooked chicken breast" aria-label="Search foods" value="${esc(s.q||'')}"><button type="submit" class="btn primary">Search</button></form>
+      ${s.searching?'<p class="hint"><span class="pulse"></span>Searching My foods, common dishes, USDA and Open Food Facts…</p>':''}
+      ${s.results?(s.results.length?`<div class="results">${s.results.map(resultRow).join('')}</div>`:'<p class="empty">No matches. Try fewer or different words, or enter it yourself.</p>'):''}
+      ${s.notes&&s.notes.length?`<p class="hint">${s.notes.map(esc).join(' ')}</p>`:''}
+      <div class="btns"><button type="button" class="btn" data-snap="cancel">Cancel</button><button type="button" class="btn" data-snap="manual-form">Enter it yourself</button></div>`;
+    return;
+  }
+  if(s.status==='product'){
+    const p=s.product;
+    body.innerHTML=head(`<span class="snap-msg">${esc(p.name)}</span><br><span class="hint">${p.brand?esc(p.brand)+' · ':''}${esc(p.source)}<br>Per 100 g: ${fmt(p.per100.kcal)} kcal · P ${r1(p.per100.p)} · C ${r1(p.per100.c)} · F ${r1(p.per100.f)}</span>`)+`
+      <div class="amount-chips">${p.servingG?`<button type="button" class="chip-btn" data-grams="${r1(p.servingG)}">1 serving (${esc(p.servingLabel||r1(p.servingG)+' g')})</button>`:''}<button type="button" class="chip-btn" data-grams="100">100 g</button></div>
+      <div class="sd-row"><label for="prodG">Amount (g)<input id="prodG" type="number" inputmode="decimal" step="any" min="0" value="${esc(s.grams)}"></label><span class="prod-macros" id="prodMacros">${prodMacros(scaleP(p,num(s.grams)))}</span></div>
+      <div class="snap-foot">
+        <label for="snapMeal">Add to<select id="snapMeal">${mealOpts()}</select></label>
+        <label class="check" for="prodSave"><input type="checkbox" id="prodSave"> Save to My foods for one-tap logging</label>
+        <button type="button" class="btn" data-snap="back">Back</button>
+        <button type="button" class="btn primary" data-snap="add-product">Add to log</button>
+      </div>`;
     return;
   }
   // result
@@ -1269,19 +1461,177 @@ function renderSnap(){
       <button type="button" class="btn primary" data-snap="add">Add to log</button>
     </div>`;
 }
+function mealOpts(){const meal=fEls.fMeal.value;return MEALS.map(([m,l])=>`<option value="${m}"${m===meal?' selected':''}>${l==='Snacks'?'Snack':l}</option>`).join('')}
+function scaleP(p,g){const k=(num(g)||0)/100;return {kcal:p.per100.kcal*k,p:p.per100.p*k,c:p.per100.c*k,f:p.per100.f*k}}
+function prodMacros(m){return `<b>${fmt(m.kcal)}</b> kcal · P ${r1(m.p)} · C ${r1(m.c)} · F ${r1(m.f)}`}
+function resultRow(r,i){
+  if(r.local) return `<button type="button" class="res-item" data-res="${i}"><b>${esc(r.name)}</b><span class="sub"><span class="src-tag">${r.mine?'My foods':'Typical'}</span>${esc(r.serving||'1 serving')} · P ${r1(num(r.p))}</span><span class="kc">${fmt(num(r.kcal))}<small>kcal / serving</small></span></button>`;
+  return `<button type="button" class="res-item" data-res="${i}"><b>${esc(r.name)}</b><span class="sub"><span class="src-tag">${r.src==='usda'?'USDA':'Open Food Facts'}</span>${r.brand?esc(r.brand)+' · ':''}P ${r1(r.per100.p)} · C ${r1(r.per100.c)} · F ${r1(r.per100.f)}</span><span class="kc">${fmt(r.per100.kcal)}<small>kcal / 100 g</small></span></button>`;
+}
+
+// free food databases: Open Food Facts (no key) and USDA FoodData Central (demo or free personal key)
+const OFF_API='https://world.openfoodfacts.org';
+const OFF_FIELDS='code,product_name,product_name_en,brands,serving_quantity,serving_size,nutriments';
+const USDA_KEY='fuel-iron.usdaKey';
+const ZXING_URL='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+function usdaKey(){try{return localStorage.getItem(USDA_KEY)||'DEMO_KEY'}catch(e){return 'DEMO_KEY'}}
+async function fetchT(url,ms=15000){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),ms);try{return await fetch(url,{signal:ctl.signal})}finally{clearTimeout(t)}}
+function offProduct(p){
+  const n=p.nutriments||{}; let kcal=n['energy-kcal_100g'];
+  if(kcal==null&&n.energy_100g!=null) kcal=n.energy_100g/4.184;
+  const name=String(p.product_name||p.product_name_en||'').trim();
+  if(kcal==null||!name) return null;
+  // skip entries with calories but no macros filled in (incomplete data)
+  if(num(kcal)>40&&!num(n.proteins_100g)&&!num(n.carbohydrates_100g)&&!num(n.fat_100g)) return null;
+  return {name:name.slice(0,80),brand:String(p.brands||'').split(',')[0].trim().slice(0,40),source:'Open Food Facts',src:'off',
+    per100:{kcal:num(kcal),p:num(n.proteins_100g),c:num(n.carbohydrates_100g),f:num(n.fat_100g)},
+    servingG:num(p.serving_quantity)||null,servingLabel:String(p.serving_size||'').slice(0,30)};
+}
+function usdaFood(f){
+  const get=nums=>{const x=(f.foodNutrients||[]).find(n=>nums.includes(String(n.nutrientNumber))&&n.value!=null);return x?num(x.value):null};
+  let kcal=get(['208']); if(kcal==null) kcal=get(['957','958']);
+  if(kcal==null||!f.description) return null;
+  return {name:String(f.description).slice(0,80),brand:'',source:'USDA FoodData Central',src:'usda',
+    per100:{kcal,p:get(['203'])||0,c:get(['205'])||0,f:get(['204'])||0},servingG:null,servingLabel:''};
+}
+async function offLookup(code){
+  const r=await fetchT(`${OFF_API}/api/v2/product/${encodeURIComponent(code)}.json?fields=${OFF_FIELDS}`);
+  if(r.status===404) return null;
+  if(!r.ok) throw {status:r.status};
+  const d=await r.json(); return d.status===1&&d.product?offProduct(d.product):null;
+}
+async function offSearch(q){
+  const r=await fetchT(`${OFF_API}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=15&fields=${OFF_FIELDS}`,20000);
+  if(!r.ok) throw {status:r.status};
+  const d=await r.json(); return (d.products||[]).map(offProduct).filter(Boolean).slice(0,10);
+}
+async function usdaSearch(q){
+  const r=await fetchT(`https://api.nal.usda.gov/fdc/v1/foods/search?query=${encodeURIComponent(q)}&pageSize=10&dataType=${encodeURIComponent('Foundation,SR Legacy')}&api_key=${encodeURIComponent(usdaKey())}`);
+  if(!r.ok) throw {status:r.status};
+  const d=await r.json(); return (d.foods||[]).map(usdaFood).filter(Boolean).slice(0,8);
+}
+async function runSearch(q){
+  const s=S.snap; s.q=q; s.searching=true; s.results=null; s.err=''; s.notes=[]; renderSnap();
+  const words=key(q).split(/\s+/).filter(Boolean), match=n=>words.every(w=>key(n).includes(w));
+  const local=[...S.foods.filter(f=>match(f.name)).map(f=>({...f,local:true,mine:true})),...DISHES.filter(d=>match(d.name)).map(d=>({...d,local:true}))].slice(0,6);
+  const [u,o]=await Promise.allSettled([usdaSearch(q),offSearch(q)]);
+  if(S.snap!==s||s.q!==q) return;
+  const notes=[];
+  if(u.status==='rejected') notes.push(u.reason&&u.reason.status===429?'USDA search limit reached for now. Add a free key in Goals → Food search for more.':'USDA search is unavailable right now.');
+  if(o.status==='rejected') notes.push('Open Food Facts is unavailable right now.');
+  s.results=[...local,...(u.status==='fulfilled'?u.value:[]),...(o.status==='fulfilled'?o.value:[])];
+  s.notes=notes; s.searching=false;
+  if(u.status==='rejected'&&o.status==='rejected'&&!local.length) s.err="Couldn't search online. Check your connection, or enter it yourself.";
+  renderSnap();
+}
+function openProduct(s,p){
+  s.prev=s.status==='looking'?'barcode':s.status;
+  s.product=p; s.grams=p.servingG?r1(p.servingG):100; s.status='product'; renderSnap();
+}
+async function lookupCode(code){
+  const s=S.snap; s.status='looking'; s.code=code; s.err=''; renderSnap();
+  try{
+    const p=await offLookup(code); if(S.snap!==s) return;
+    if(p) openProduct(s,p);
+    else{s.status='barcode';s.reading=false;s.err=`Barcode ${code} isn't in Open Food Facts yet. Search by name, or enter it yourself.`;renderSnap()}
+  }catch(e){if(S.snap!==s) return; s.status='barcode';s.reading=false;s.err="Couldn't reach Open Food Facts. Check your connection and try again.";renderSnap()}
+}
+let zxingP=null;
+function loadZXing(){return zxingP||(zxingP=new Promise((res,rej)=>{if(window.ZXing) return res(window.ZXing);const sc=document.createElement('script');sc.src=ZXING_URL;sc.onload=()=>res(window.ZXing);sc.onerror=()=>{zxingP=null;rej(new Error('barcode reader failed to load'))};document.head.appendChild(sc)}))}
+function rotate90(c){const r=document.createElement('canvas');r.width=c.height;r.height=c.width;const g=r.getContext('2d');g.translate(r.width/2,r.height/2);g.rotate(Math.PI/2);g.drawImage(c,-c.width/2,-c.height/2);return r}
+async function readBarcode(file){
+  const Z=await loadZXing();
+  const url=URL.createObjectURL(file), img=new Image();
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url}); URL.revokeObjectURL(url);
+  const hints=new Map();
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E]);
+  hints.set(Z.DecodeHintType.TRY_HARDER,true);
+  const reader=new Z.MultiFormatReader();
+  for(const max of [1400,900,600]) for(const rot of [false,true]){
+    const c=scaleTo(img,max), cc=rot?rotate90(c):c;
+    try{const t=reader.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cc))),hints).getText(); if(/^\d{8,14}$/.test(t)) return t}catch(e){}
+  }
+  return null;
+}
+$('barcodeFile').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0]; e.target.value=''; if(!file) return;
+  const s={status:'barcode',reading:true,code:'',err:''}; S.snap=s; renderSnap();
+  let code=null, failed=false;
+  try{code=await readBarcode(file)}catch(err){failed=true}
+  if(S.snap!==s) return;
+  if(code) return lookupCode(code);
+  s.reading=false;
+  s.err=failed?"The barcode reader didn't load. Check your connection, or type the numbers under the barcode."
+    :"Couldn't find a barcode in that photo. Try again closer, flat and in good light, or type the numbers under it.";
+  renderSnap();
+});
+$('searchBtn').addEventListener('click',()=>{S.snap={status:'search',q:'',results:null};renderSnap();$('searchQ').focus()});
+function renderUsdaSettings(){
+  let k=''; try{k=localStorage.getItem(USDA_KEY)||''}catch(e){}
+  $('usdaStatus').textContent=k?`Personal key · ending ${k.slice(-4)}`:'Demo key';
+  $('usdaStatus').className='key-status end'+(k?' on':'');
+  $('usdaKeyActions').hidden=!k;
+}
+$('usdaForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=$('usdaKey').value.trim();
+  if(!/^[A-Za-z0-9]{30,64}$/.test(v)){toast('That does not look like an api.data.gov key. It is a long string of letters and numbers.');return}
+  try{localStorage.setItem(USDA_KEY,v)}catch(err){toast("Couldn't save the key on this phone.");return}
+  $('usdaKey').value=''; $('usdaKey').blur(); renderUsdaSettings(); toast('USDA key saved.');
+});
+$('usdaRemove').addEventListener('click',()=>{try{localStorage.removeItem(USDA_KEY)}catch(e){} renderUsdaSettings(); toast('Back to the USDA demo key.')});
+
 function dishMacros(d){const q=num(d.servings);return `<b>${fmt(d.kcal*q)}</b> kcal · P ${fmt(d.p*q)} · C ${fmt(d.c*q)} · F ${fmt(d.f*q)}`}
 $('snapBody').addEventListener('input',e=>{
   const s=S.snap; if(!s) return;
   if(e.target.id==='snapName') s.typed.name=e.target.value;
   if(e.target.id==='snapServ') s.typed.servings=e.target.value;
+  if(e.target.id==='searchQ') s.q=e.target.value;
+  if(e.target.id==='bcCode') s.code=e.target.value.replace(/\D/g,'');
+  if(e.target.id==='prodG'){s.grams=e.target.value;$('prodMacros').innerHTML=prodMacros(scaleP(s.product,num(s.grams)))}
   const row=e.target.closest('.snap-dish'); if(!row) return;
   const d=s.dishes[+row.dataset.i]; if(!d) return;
   if(e.target.classList.contains('sd-name')) d.name=e.target.value;
   if(e.target.classList.contains('sd-serv')){d.servings=num(e.target.value);row.querySelector('.sd-macros').innerHTML=dishMacros(d)}
 });
-$('snapBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='snapName'||e.target.id==='snapServ')){e.preventDefault();$('snapBody').querySelector('[data-snap="typed"]').click()}});
+$('snapBody').addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return;
+  if(e.target.id==='snapName'||e.target.id==='snapServ'){e.preventDefault();$('snapBody').querySelector('[data-snap="typed"]').click()}
+  if(e.target.id==='bcCode'){e.preventDefault();$('snapBody').querySelector('[data-snap="bc-look"]').click()}
+});
+$('snapBody').addEventListener('submit',e=>{
+  if(!e.target.closest('[data-search-form]')) return;
+  e.preventDefault();
+  const q=$('searchQ').value.trim(); if(q.length<2){toast('Type at least 2 letters.');return}
+  $('searchQ').blur(); runSearch(q);
+});
 $('snapBody').addEventListener('click',e=>{
   const s=S.snap; if(!s) return;
+  const gb=e.target.closest('[data-grams]');
+  if(gb){s.grams=num(gb.dataset.grams);renderSnap();return}
+  const ri=e.target.closest('[data-res]');
+  if(ri){
+    const r=s.results&&s.results[+ri.dataset.res]; if(!r) return;
+    if(r.local){s.dishes=[{...dishFrom({...r,servings:1}),name:r.name}];s.source='local';s.note='';s.status='result';renderSnap()}
+    else openProduct(s,r);
+    return;
+  }
+  const act0=(e.target.closest('[data-snap]')||{}).dataset;
+  if(act0&&act0.snap==='bc-look'){const c=(s.code||'').replace(/\D/g,''); if(c.length<8){toast('Barcodes have 8 to 14 digits.');return} lookupCode(c); return}
+  if(act0&&act0.snap==='to-search'){S.snap={status:'search',q:'',results:null};renderSnap();$('searchQ').focus();return}
+  if(act0&&act0.snap==='manual-form'){s.typed=s.typed||{name:'',servings:1}; if(s.q) s.typed.name=s.q; toManualForm(s); return}
+  if(act0&&act0.snap==='back'){if(s.prev==='search'||s.prev==='barcode'){s.status=s.prev;s.reading=false;s.err=s.prev==='barcode'?'':s.err;renderSnap()}else{S.snap=null;renderSnap()} return}
+  if(act0&&act0.snap==='add-product'){
+    const p=s.product, g=num(s.grams); if(!(g>0)){toast('Enter an amount in grams.');return}
+    const m=scaleP(p,g), meal=$('snapMeal').value, photo=s.thumb?storePhoto(s.thumb):null;
+    const entry={id:uid(),meal,name:p.name.slice(0,80),serving:`${r1(g)} g`,qty:1,kcal:r0(m.kcal),p:r1(m.p),c:r1(m.c),f:r1(m.f),photo,src:p.src};
+    if($('prodSave').checked){
+      const item={id:uid(),name:entry.name,serving:entry.serving,kcal:entry.kcal,p:entry.p,c:entry.c,f:entry.f};
+      const i=S.foods.findIndex(x=>key(x.name)===key(item.name)); if(i>=0){item.id=S.foods[i].id;S.foods[i]=item}else S.foods.push(item);
+    }
+    updateDay(S.date,d=>d.foods.push(entry));
+    toast(`Added ${entry.name} · ${fmt(entry.kcal)} kcal`); S.snap=null; renderSnap(); return;
+  }
   const del=e.target.closest('[data-sd-del]');
   if(del){s.dishes.splice(+del.closest('.snap-dish').dataset.i,1); if(!s.dishes.length){s.status='manual';s.err=''} renderSnap(); return}
   const b=e.target.closest('[data-snap]'); if(!b) return;
@@ -1296,7 +1646,7 @@ $('snapBody').addEventListener('click',e=>{
     const local=lookupDish(name);
     if(local){s.dishes=[{...dishFrom({...local,servings}),name:local.name}];s.source='local';s.note='';s.status='result';renderSnap();return}
     if(hasKey()){analyze(`I ate: ${name}. Servings eaten: ${r1(servings)}. Estimate one typical serving of this dish and set servings to ${r1(servings)}.`);return}
-    toManualForm(s); return;
+    s.status='search'; s.err=''; runSearch(name); return;
   }
   if(act==='add'){
     const meal=$('snapMeal').value;
@@ -1513,7 +1863,7 @@ $('profileEdit').addEventListener('click',openOnboarding);
 
 /* ---------- start ---------- */
 if(!load()){ S.foods=SEED_FOODS.map(f=>({...f})); save(); }
-render(); renderSnap(); renderAiSettings(); cleanPhotos();
+render(); renderSnap(); renderAiSettings(); renderUsdaSettings(); cleanPhotos();
 if(!S.profile) openOnboarding();
 if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
