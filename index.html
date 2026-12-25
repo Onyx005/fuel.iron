@@ -562,6 +562,48 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 .btn.gold:active{transform:translateY(4px);box-shadow:0 0 0 #B07A00}
 @media (prefers-reduced-motion:reduce){.pw-aura,.pw-rings,.pw-bolts,.pw-sparks,.pw-flash{display:none}}
 
+/* Add food panel (full screen) */
+#recipe{z-index:38}
+#panel-food{padding-bottom:72px} /* room for the last meal card to scroll clear of the floating + */
+.adder{position:fixed;inset:0;z-index:35;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;will-change:transform;animation:adderUp .38s cubic-bezier(.22,1,.36,1)}
+@keyframes adderUp{from{transform:translate3d(0,56px,0)}to{transform:translate3d(0,0,0)}}
+.adder-bar{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:6px;min-height:56px;
+  padding:env(safe-area-inset-top,0px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--line)}
+.adder-bar h2{margin:0;text-align:center;font:800 18px var(--display)}
+.adder-bar .icon{width:40px;height:40px;background:var(--surface-2);border-radius:50%}
+.adder-bar .icon i{width:18px;height:18px;display:block}
+.adder-date{font-size:13px;color:var(--muted);min-width:44px;text-align:right}
+.adder-inner{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px;
+  padding:14px max(16px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.meal-pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px}
+.meal-pick button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);border-radius:10px;padding:8px 2px;font:700 12px var(--body);cursor:pointer;transition:background .2s ease,color .2s ease}
+.meal-pick button i{width:20px;height:20px;display:block}
+.meal-pick button[aria-checked="true"]{background:var(--ink);color:var(--bg)}
+.manual-btn{display:grid;grid-template-columns:auto minmax(0,1fr) 18px;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.manual-btn b{display:block;font-weight:700}
+.manual-btn small{display:block;font-size:13px;color:var(--muted)}
+.manual-btn .chev{width:18px;height:18px;color:var(--muted)}
+.manual-btn:active{transform:scale(.98)}
+/* floating log button */
+.fab{position:fixed;z-index:21;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;
+  display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 var(--accent-deep),0 10px 24px rgba(0,0,0,.25);cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+.fab i{width:28px;height:28px;display:block}
+.fab .ico{stroke-width:2.6}
+.fab:active{transform:translateY(3px) scale(.96);box-shadow:0 1px 0 var(--accent-deep),0 6px 14px rgba(0,0,0,.2)}
+@media (min-width:760px){.fab{right:calc((100% - 720px)/2 + 4px)}}
+/* meal cards on the food screen */
+.meal-head .add-btn{width:32px;height:32px;border-radius:50%;border:0;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;cursor:pointer;flex:none}
+.meal-head .add-btn i{width:18px;height:18px;display:block}
+.meal-head .add-btn .ico{stroke-width:2.6}
+.meal-head .add-btn:active{transform:scale(.9)}
+.meal-head-r{display:flex;align-items:center;gap:10px}
+.meal-empty{margin:0;padding:12px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+.frow[data-edit-food]{cursor:pointer;transition:background .15s ease}
+.frow[data-edit-food]:active{background:var(--surface-2)}
+.copy-day{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;width:100%;text-align:left;cursor:pointer}
+.copy-day small{display:block;color:var(--muted);font-size:13px}
+.day-foot{display:flex;justify-content:center;padding:4px 0 8px}
+
 /* App typography: rounded system display face in sentence case (like native iOS apps), system text face */
 .screen-title{font-size:30px;font-weight:800;text-transform:none;letter-spacing:-.01em}
 .brand{font-size:21px;font-weight:900;text-transform:none;letter-spacing:-.01em}
@@ -639,56 +681,6 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 
   <!-- FOOD -->
   <section id="panel-food" class="panel" role="tabpanel">
-    <div class="card" id="snapCard">
-      <div class="snap-cta"><h2><i class="hi c-warn" data-icon="bolt"></i>Quick log</h2><p class="hint" id="snapHint"></p></div>
-      <div class="quick-actions">
-        <label class="qa" for="snapFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Photo</label>
-        <label class="qa" for="barcodeFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a1 1 0 0 1 1-1h2M18 4h2a1 1 0 0 1 1 1v2M21 17v2a1 1 0 0 1-1 1h-2M6 20H4a1 1 0 0 1-1-1v-2"/><path d="M7 8v8M10 8v8M12.5 8v8M15 8v8M17 8v8"/></svg>Barcode</label>
-        <button type="button" class="qa" id="searchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Search</button>
-        <button type="button" class="qa" id="typeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14 8l3 3"/></svg>Type</button>
-      </div>
-      <input type="file" id="snapFile" accept="image/*" hidden>
-      <input type="file" id="barcodeFile" accept="image/*" capture="environment" hidden>
-      <div id="snapBody" class="panel" hidden></div>
-    </div>
-    <form id="foodForm" class="card" autocomplete="off">
-      <div class="sec-head"><h2><i class="hi c-accent" data-icon="plus"></i><span id="foodFormTitle">Add food</span></h2><button type="button" id="foodCancel" class="link end" hidden>Cancel edit</button></div>
-      <div class="grid g-food">
-        <label for="fMeal">Meal<select id="fMeal">
-          <option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack">Snack</option>
-        </select></label>
-        <label for="fName" class="f-name">Food<input id="fName" list="dishList" placeholder="e.g. Chicken breast" required maxlength="80"></label>
-        <label for="fServing" id="fServingWrap">Serving<input id="fServing" placeholder="1 bowl" maxlength="30"></label>
-        <label for="fQty"><span id="fQtyLabel">Servings</span><input id="fQty" type="number" inputmode="decimal" step="any" min="0" value="1"></label>
-      </div>
-      <div class="basis-row"><span class="hint">Numbers below are</span>
-        <div class="seg" role="group" aria-label="Numbers are per">
-          <button type="button" data-basis="serving" aria-pressed="true">Per serving</button>
-          <button type="button" data-basis="100g" aria-pressed="false">Per 100 g</button>
-        </div></div>
-      <div class="grid g-macros">
-        <label for="fKcal">kcal<input id="fKcal" type="number" inputmode="decimal" step="any" min="0" placeholder="auto"></label>
-        <label for="fP"><span><i class="dot p"></i>Protein g</span><input id="fP" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></label>
-        <label for="fC"><span><i class="dot c"></i>Carbs g</span><input id="fC" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></label>
-        <label for="fF"><span><i class="dot f"></i>Fat g</span><input id="fF" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></label>
-      </div>
-      <p class="hint" id="fHint">Most accurate: switch to per 100 g, copy the label (or a search result) and weigh what you eat. Leave kcal empty to work it out from the macros (4 / 4 / 9 per gram).</p>
-      <p class="f-total" id="fTotal" hidden></p>
-      <div class="form-foot">
-        <label class="check" for="fSave"><input type="checkbox" id="fSave"> Save to My foods</label>
-        <button class="btn primary" id="fSubmit" type="submit">Add to log</button>
-      </div>
-    </form>
-    <div class="card">
-      <div class="sec-head"><h3><i class="hi c-protein" data-icon="star"></i>Quick add</h3><span class="sub">Tap to add to the meal picked above</span></div>
-      <div class="quick-tabs" role="group" aria-label="Quick add list">
-        <button type="button" data-qt="recent" aria-pressed="true"><i data-icon="clock"></i>Recent</button>
-        <button type="button" data-qt="foods" aria-pressed="false"><i data-icon="star"></i>My foods</button>
-        <button type="button" data-qt="meals" aria-pressed="false"><i data-icon="layers"></i>Saved meals</button>
-        <button type="button" data-qt="recipes" aria-pressed="false"><i data-icon="pot"></i>Recipes</button>
-      </div>
-      <div id="quickFoods" class="chips"></div>
-    </div>
     <div id="foodLog" class="panel"></div>
   </section>
 
@@ -809,6 +801,69 @@ input[type="number"]{font-variant-numeric:tabular-nums}
     <div id="recBody" class="ob-body"></div>
   </div>
 </div>
+<div id="adder" class="adder" role="dialog" aria-modal="true" aria-labelledby="adderTitle" hidden>
+  <div class="adder-bar"><button type="button" class="icon" id="adderClose" aria-label="Close"><i data-icon="close"></i></button><h2 id="adderTitle">Add food</h2><span class="adder-date" id="adderDate"></span></div>
+  <div class="adder-inner">
+    <div class="meal-pick" role="radiogroup" aria-label="Meal">
+      <button type="button" role="radio" data-pick="breakfast" aria-checked="false"><i data-icon="sun"></i>Breakfast</button>
+      <button type="button" role="radio" data-pick="lunch" aria-checked="false"><i data-icon="bowl"></i>Lunch</button>
+      <button type="button" role="radio" data-pick="dinner" aria-checked="false"><i data-icon="moon"></i>Dinner</button>
+      <button type="button" role="radio" data-pick="snack" aria-checked="false"><i data-icon="apple"></i>Snack</button>
+    </div>
+    <div class="card" id="snapCard">
+      <div class="snap-cta"><h2><i class="hi c-warn" data-icon="bolt"></i>Quick log</h2><p class="hint" id="snapHint"></p></div>
+      <div class="quick-actions">
+        <label class="qa" for="snapFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>Photo</label>
+        <label class="qa" for="barcodeFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V5a1 1 0 0 1 1-1h2M18 4h2a1 1 0 0 1 1 1v2M21 17v2a1 1 0 0 1-1 1h-2M6 20H4a1 1 0 0 1-1-1v-2"/><path d="M7 8v8M10 8v8M12.5 8v8M15 8v8M17 8v8"/></svg>Barcode</label>
+        <button type="button" class="qa" id="searchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>Search</button>
+        <button type="button" class="qa" id="typeBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14 8l3 3"/></svg>Type</button>
+      </div>
+      <input type="file" id="snapFile" accept="image/*" hidden>
+      <input type="file" id="barcodeFile" accept="image/*" capture="environment" hidden>
+      <div id="snapBody" class="panel" hidden></div>
+    </div>
+    <div class="card">
+      <div class="sec-head"><h3><i class="hi c-protein" data-icon="star"></i>Quick add</h3><span class="sub">One tap to add</span></div>
+      <div class="quick-tabs" role="group" aria-label="Quick add list">
+        <button type="button" data-qt="recent" aria-pressed="true"><i data-icon="clock"></i>Recent</button>
+        <button type="button" data-qt="foods" aria-pressed="false"><i data-icon="star"></i>My foods</button>
+        <button type="button" data-qt="meals" aria-pressed="false"><i data-icon="layers"></i>Saved meals</button>
+        <button type="button" data-qt="recipes" aria-pressed="false"><i data-icon="pot"></i>Recipes</button>
+      </div>
+      <div id="quickFoods" class="chips"></div>
+    </div>
+    <button type="button" class="manual-btn" id="manualBtn"><i class="hi c-accent" data-icon="pencil"></i><span><b>Enter manually</b><small>Name, amount and nutrition from a label</small></span><i class="chev" data-icon="chevron"></i></button>
+    <form id="foodForm" class="card" hidden autocomplete="off">
+      <div class="sec-head"><h2><i class="hi c-accent" data-icon="pencil"></i><span id="foodFormTitle">Enter manually</span></h2><button type="button" id="foodCancel" class="link end" hidden>Cancel edit</button></div>
+      <div class="grid g-food">
+        <label for="fMeal" hidden>Meal<select id="fMeal">
+          <option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack">Snack</option>
+        </select></label>
+        <label for="fName" class="f-name">Food<input id="fName" list="dishList" placeholder="e.g. Chicken breast" required maxlength="80"></label>
+        <label for="fServing" id="fServingWrap">Serving<input id="fServing" placeholder="1 bowl" maxlength="30"></label>
+        <label for="fQty"><span id="fQtyLabel">Servings</span><input id="fQty" type="number" inputmode="decimal" step="any" min="0" value="1"></label>
+      </div>
+      <div class="basis-row"><span class="hint">Numbers below are</span>
+        <div class="seg" role="group" aria-label="Numbers are per">
+          <button type="button" data-basis="serving" aria-pressed="true">Per serving</button>
+          <button type="button" data-basis="100g" aria-pressed="false">Per 100 g</button>
+        </div></div>
+      <div class="grid g-macros">
+        <label for="fKcal">kcal<input id="fKcal" type="number" inputmode="decimal" step="any" min="0" placeholder="auto"></label>
+        <label for="fP"><span><i class="dot p"></i>Protein g</span><input id="fP" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></label>
+        <label for="fC"><span><i class="dot c"></i>Carbs g</span><input id="fC" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></label>
+        <label for="fF"><span><i class="dot f"></i>Fat g</span><input id="fF" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></label>
+      </div>
+      <p class="hint" id="fHint">Per 100 g from the label, plus the grams you ate, is the most accurate. Leave kcal empty to calculate it from the macros.</p>
+      <p class="f-total" id="fTotal" hidden></p>
+      <div class="form-foot">
+        <label class="check" for="fSave"><input type="checkbox" id="fSave"> Save to My foods</label>
+        <button class="btn primary" id="fSubmit" type="submit">Add to log</button>
+      </div>
+    </form>
+  </div>
+</div>
+<button type="button" class="fab" id="fab" aria-label="Log food"><i data-icon="plus"></i></button>
 <div id="power" class="power" role="dialog" aria-modal="true" aria-labelledby="pwTitle" hidden></div>
 <div id="cal" class="sheet-back" hidden><div class="sheet cal" id="calBox" role="dialog" aria-modal="true" aria-labelledby="calTitle"></div></div>
 <div id="sheet" class="sheet-back" hidden><div class="sheet" id="sheetBox" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div></div>
@@ -882,7 +937,11 @@ const ICONS={
   sparkles:'<path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
   repeat:'<path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-2a4 4 0 0 1 4-4h12M7 21.5l-3-3 3-3"/><path d="M20 12.5v2a4 4 0 0 1-4 4H4"/>',
   scale:'<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M8.5 9a5 5 0 0 1 7 0L13 11.5"/>',
-  utensils:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5 0 2 1.5 3 3.5 3"/>'
+  utensils:'<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5 0 2 1.5 3 3.5 3"/>',
+  pencil:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M14 8l3 3"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  chevron:'<path d="M9 5l7 7-7 7"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'
 };
 function ico(name){return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]||''}</svg>`}
 function badge(name,color,sm){return `<i class="hi c-${color}${sm?' sm':''}">${ico(name)}</i>`}
@@ -1003,7 +1062,7 @@ function confirmAdd(items,{date=S.date,title='Add to your log?',yes='Yes, add it
       <div class="sheet-sum${goal&&after.kcal>goal?' over':''}"><span>Your day after this</span><b>${fmt(after.kcal)}${goal?` / ${fmt(goal)}`:''} kcal · ${fmt(after.p)} g protein</b></div>
       ${warns.length?`<div class="warn-list">${warns.map(w=>`<p class="ob-note${w.soft?'':' warn'}">${esc(w.text)}</p>`).join('')}</div>`:''}
       <div class="sheet-actions"><button type="button" class="btn" data-sheet="no">Go back</button><button type="button" class="btn primary" data-sheet="yes">${esc(yes)}</button></div>`;
-    $('sheet').hidden=false; document.documentElement.style.overflow='hidden';
+    $('sheet').hidden=false; syncScrollLock();
     setTimeout(()=>{const b=$('sheetBox').querySelector('[data-sheet="yes"]'); if(b) b.focus()},60);
   });
 }
@@ -1023,7 +1082,7 @@ function accuracyChecks(items){
   return out;
 }
 function closeSheet(ok){
-  $('sheet').hidden=true; document.documentElement.style.overflow=S.ob?'hidden':'';
+  $('sheet').hidden=true; syncScrollLock();
   const r=sheetResolve; sheetResolve=null; if(r) r(ok);
 }
 function mealsLabel(items){return [...new Set(items.map(i=>MEALS.find(m=>m[0]===(i.meal||'snack'))[1].toLowerCase()))].join(' and ')}
@@ -1043,6 +1102,7 @@ async function addFoods(items,{date=S.date,title,yes,prep}={}){
   const before=foodTotals(getDay(date).foods), streakBefore=streakDays();
   markNew(items);
   updateDay(date,d=>{for(const it of items) d.foods.push(it)});
+  closeAdder();
   afterLog(items,before,date,streakBefore);
   return true;
 }
@@ -1152,7 +1212,7 @@ function celebrate({items,before,after,date,streakBefore}){
     ${ms.map(m=>`<span class="milestone${m.warn?' warn':''}">${esc(m.text)}</span>`).join('')}
     <button type="button" class="btn good" data-win="ok">Continue</button>
   </div>`;
-  $('sheet').hidden=false; document.documentElement.style.overflow='hidden';
+  $('sheet').hidden=false; syncScrollLock();
   feedback(big?'big':ms.some(m=>m.warn)?'warn':'log');
   box.querySelectorAll('.win-stat b').forEach((b,i)=>setTimeout(()=>countUp(b,0,num(b.dataset.to),650),reduceMotion()?0:400+i*110));
   setTimeout(()=>box.querySelectorAll('.win-bar i').forEach(i=>{i.style.transform=`translateX(${num(i.dataset.to)-100}%)`}),reduceMotion()?0:500);
@@ -1165,7 +1225,7 @@ function celebrate({items,before,after,date,streakBefore}){
 function closeWin(){
   clearTimeout(winTimer);
   const box=$('sheetBox'); if($('sheet').hidden||!box.classList.contains('win-sheet')) return;
-  $('sheet').hidden=true; box.classList.remove('win-sheet'); document.documentElement.style.overflow=S.ob?'hidden':'';
+  $('sheet').hidden=true; box.classList.remove('win-sheet'); syncScrollLock();
   const w=winAfter; winAfter=null;
   if(w&&S.date===today()) countUp(document.querySelector('#summary .big'),w.from,w.to,700);
   if(bumpStreak){const s=$('streak'); if(s&&!s.hidden){s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump')} bumpStreak=false}
@@ -1220,14 +1280,14 @@ function powerUp({before,after,streakBefore}){
     <p class="pw-sub">Calories on target and protein hit. Full power for today.</p>
     <div class="pw-stats"><span>${fmt(after.kcal)} kcal</span><span>${fmt(after.p)} g protein</span><span>${streak}-day streak</span><span>${goldDays} goal day${goldDays===1?'':'s'} this month</span></div>
     <button type="button" class="btn gold" data-pw-close>Keep it going</button>`;
-  el.hidden=false; document.documentElement.style.overflow='hidden'; pwOpenedAt=Date.now();
+  el.hidden=false; syncScrollLock(); pwOpenedAt=Date.now();
   powerSound(); powerHaptic();
   pwAfter={from:before.kcal,to:after.kcal}; bumpStreak=streak>streakBefore;
   setTimeout(()=>{const b=el.querySelector('[data-pw-close]'); if(b) b.focus({preventScroll:true})},80);
 }
 function closePower(){
   const el=$('power'); if(el.hidden) return;
-  el.hidden=true; el.innerHTML=''; document.documentElement.style.overflow=S.ob?'hidden':'';
+  el.hidden=true; el.innerHTML=''; syncScrollLock();
   const w=pwAfter; pwAfter=null;
   if(w&&S.date===today()) countUp(document.querySelector('#summary .big'),w.from,w.to,700);
   if(bumpStreak){const s=$('streak'); if(s&&!s.hidden){s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump')} bumpStreak=false}
@@ -1279,6 +1339,7 @@ function renderHeader(){
   $('streak').hidden=sk<1; $('streakN').textContent=sk;
   $('streak').title=$('streak').ariaLabel=`${sk}-day logging streak`;
   $('nextDay').disabled = S.date>=t;
+  $('fab').hidden = S.tab!=='food';
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.tab===S.tab)));
   for(const p of ['food','train','progress','goals']) $('panel-'+p).hidden = p!==S.tab;
 }
@@ -1385,25 +1446,22 @@ function renderQuickFoods(){
 function renderFoodLog(){
   const el=$('foodLog');
   const d=getDay(S.date);
-  if(!d.foods.length){
-    const y=getDay(addDays(S.date,-1));
-    el.innerHTML=`<div class="card">${emptyState('utensils','accent',`No food logged ${S.date===today()?'today':'on this day'} yet. Snap, scan, search or type your first meal above.`)}
-      ${y.foods.length?`<div><button type="button" class="btn" id="copyYesterday">Copy the day before (${y.foods.length} item${y.foods.length>1?'s':''}, ${fmt(foodTotals(y.foods).kcal)} kcal)</button></div>`:''}</div>`;
-    return;
-  }
-  el.innerHTML=MEALS.map(([m,label])=>{
+  const y=getDay(addDays(S.date,-1));
+  // all four meals are always shown, each with its own + to add straight into it
+  el.innerHTML=(!d.foods.length&&y.foods.length?`<button type="button" class="copy-day" id="copyYesterday">${badge('copy','accent',true)}<span><b>Same as the day before?</b><small>Copy ${y.foods.length} item${y.foods.length>1?'s':''} · ${fmt(foodTotals(y.foods).kcal)} kcal</small></span></button>`:'')+
+  MEALS.map(([m,label])=>{
     const items=d.foods.filter(f=>(f.meal||'snack')===m);
-    if(!items.length) return '';
     const tt=foodTotals(items);
     const saving=S.savingMeal===m;
-    return `<div class="meal"><div class="meal-head"><span class="mh">${badge(MEAL_ICONS[m][0],MEAL_ICONS[m][1],true)}${label}</span><span class="meal-head-r"><span>${fmt(tt.kcal)} kcal · ${fmt(tt.p)} g P</span>${saving?'':`<button type="button" class="link" data-save-meal="${m}">Save meal</button>`}</span></div>
+    return `<div class="meal"><div class="meal-head"><span class="mh">${badge(MEAL_ICONS[m][0],MEAL_ICONS[m][1],true)}${label}</span><span class="meal-head-r">${items.length?`<span>${fmt(tt.kcal)} kcal</span>`:''}<button type="button" class="add-btn" data-add-meal="${m}" aria-label="Add food to ${label.toLowerCase()}">${ico('plus')}</button></span></div>
       ${saving?`<form class="save-meal live" data-save-form="${m}"><input id="saveMealName" maxlength="40" aria-label="Meal name" value="${esc('My '+label.toLowerCase())}"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-save-cancel>Cancel</button></form>`:''}
-      ${items.map(f=>{const q=num(f.qty);return `<div class="frow${S.justAdded&&S.justAdded.has(f.id)?' row-new':''}">
+      ${items.length?items.map(f=>{const q=num(f.qty);return `<div class="frow${S.justAdded&&S.justAdded.has(f.id)?' row-new':''}" data-edit-food="${esc(f.id)}" role="button" tabindex="0" aria-label="Edit ${esc(f.name)}">
         <div class="fmain">${f.photo?`<img class="fthumb" data-photo="${esc(f.photo)}" alt="">`:''}<div><div class="fname">${esc(f.name)}</div>
           <div class="fmeta">${q!==1?`${r1(q)} × `:''}${f.serving?esc(f.serving)+' · ':''}<span class="mp">P</span> ${fmt(num(f.p)*q)} · <span class="mc">C</span> ${fmt(num(f.c)*q)} · <span class="mf">F</span> ${fmt(num(f.f)*q)}</div></div></div>
         <div class="fkcal">${fmt(num(f.kcal)*q)}<small>kcal</small></div>
-        <div class="factions"><button type="button" class="icon" data-edit-food="${esc(f.id)}" aria-label="Edit ${esc(f.name)}" title="Edit">&#9998;</button><button type="button" class="icon danger" data-del-food="${esc(f.id)}" aria-label="Remove ${esc(f.name)}" title="Remove">&times;</button></div>
-      </div>`}).join('')}</div>`;
+        <div class="factions"><button type="button" class="icon danger" data-del-food="${esc(f.id)}" aria-label="Remove ${esc(f.name)}" title="Remove">&times;</button></div>
+      </div>`}).join('')+(saving?'':`<div class="day-foot"><button type="button" class="link" data-save-meal="${m}">Save as a meal</button></div>`)
+      :`<p class="meal-empty">Nothing logged yet</p>`}</div>`;
   }).join('');
   hydrateThumbs(el);
 }
@@ -1627,6 +1685,8 @@ function deckCards(list){
   const vh=window.innerHeight;
   return list.filter(el=>el&&!el.hidden&&el.offsetHeight>0).filter(el=>{const r=el.getBoundingClientRect();return r.top<vh+40&&r.bottom>-40}).slice(0,7);
 }
+// a screen's cards: nested card lists (like the meal list) count card by card
+function screenCards(panel){return [...panel.children].flatMap(el=>el.classList.contains('panel')?[...el.children]:[el])}
 function finishDeck(){deckAnims.forEach(a=>{try{a.finish()}catch(e){}}); deckAnims=[]}
 function stackCards(cardsIn){
   if(reduceMotion()) return;
@@ -1671,14 +1731,14 @@ document.querySelector('.tabs').addEventListener('click',async e=>{
   switching=true; finishDeck();
   const from=S.tab, to=b.dataset.tab, oldPanel=$('panel-'+from);
   document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b))); // highlight the tab straight away
-  const leaving=(isDay(from)&&!isDay(to)?[$('summary')]:[]).concat([...oldPanel.children]);
+  const leaving=(isDay(from)&&!isDay(to)?[$('summary')]:[]).concat(screenCards(oldPanel));
   const out=await gatherCards(leaving);
   tabScroll[from]=window.scrollY;
   S.tab=to; try{localStorage.setItem('fuel-iron.tab',S.tab)}catch(err){}
   renderHeader(); if(S.tab==='progress') renderProgress();
   if(out&&out.anims){out.anims.forEach(a=>a.cancel()); out.cards.forEach(el=>{el.style.zIndex='';el.style.position='';el.style.willChange=''})}
   window.scrollTo(0,tabScroll[to]||0);
-  stackCards((!isDay(from)&&isDay(to)?[$('summary')]:[]).concat([...$('panel-'+to).children]));
+  stackCards((!isDay(from)&&isDay(to)?[$('summary')]:[]).concat(screenCards($('panel-'+to))));
   switching=false;
 });
 window.addEventListener('scroll',()=>{document.querySelector('.topbar').classList.toggle('scrolled',window.scrollY>4)},{passive:true});
@@ -1694,8 +1754,8 @@ function dayStatus(ds){
   return {kcal:t.kcal,p:t.p,pct,logged:day.foods.length>0,trained:day.workouts.length>0,over:!!g&&pct>1.05,complete:day.foods.length>0&&kcalOk&&protOk};
 }
 function isComplete(t){const g=num(S.goals.kcal), pMin=num(S.goals.proteinMin); return !!g&&t.kcal>=g*0.9&&t.kcal<=g*1.05&&(!pMin||t.p>=pMin)}
-function openCal(){S.calMonth=S.date.slice(0,7); renderCal(); $('cal').hidden=false; document.documentElement.style.overflow='hidden'}
-function closeCal(){$('cal').hidden=true; document.documentElement.style.overflow=''}
+function openCal(){S.calMonth=S.date.slice(0,7); renderCal(); $('cal').hidden=false; syncScrollLock()}
+function closeCal(){$('cal').hidden=true; syncScrollLock()}
 function renderCal(){
   const [y,m]=S.calMonth.split('-').map(Number), t=today(), daysIn=new Date(y,m,0).getDate(), lead=(new Date(y,m-1,1).getDay()+6)%7;
   const p2=n=>String(n).padStart(2,'0');
@@ -1781,10 +1841,10 @@ fEls.fName.addEventListener('input',()=>{
 function resetFoodForm(){
   S.editingFood=null; const meal=fEls.fMeal.value;
   $('foodForm').reset(); fEls.fMeal.value=meal; fEls.fQty.value='1'; autoKcal();
-  $('foodFormTitle').textContent='Add food'; $('fSubmit').textContent='Add to log'; $('foodCancel').hidden=true;
+  $('foodFormTitle').textContent='Enter manually'; $('fSubmit').textContent='Add to log'; $('foodCancel').hidden=true; $('adderTitle').textContent='Add food';
   renderQuickFoods(); renderFormTotal();
 }
-$('foodCancel').onclick=resetFoodForm;
+$('foodCancel').onclick=()=>{const wasEdit=!!S.editingFood; resetFoodForm(); if(wasEdit) closeAdder(); else showManual(false)};
 function formEntry(){
   const name=fEls.fName.value.trim(); if(!name) return null;
   const p=r1(num(fEls.fP.value)), c=r1(num(fEls.fC.value)), f=r1(num(fEls.fF.value));
@@ -1828,7 +1888,7 @@ $('foodForm').addEventListener('submit',async e=>{
     if(i>=0){item.id=S.foods[i].id;if(S.foods[i].recipe)item.recipe=S.foods[i].recipe;S.foods[i]=item}else S.foods.push(item);
     save();
   }
-  resetFoodForm(); render();
+  resetFoodForm(); render(); closeAdder();
   if(editing) savedToast([entry]);
   else{fEls.fName.blur(); afterLog([entry],before,date,streakBefore)}
 });
@@ -1892,16 +1952,60 @@ $('foodLog').addEventListener('click',e=>{
     toast(`Removed ${removed.name}`,'Undo',()=>updateDay(date,x=>x.foods.splice(Math.min(idx,x.foods.length),0,removed)));
     return;
   }
+  const add=e.target.closest('[data-add-meal]');
+  if(add) return openAdder(add.dataset.addMeal);
   const ed=e.target.closest('[data-edit-food]');
-  if(ed){
-    const f=getDay(S.date).foods.find(x=>x.id===ed.dataset.editFood); if(!f) return;
-    S.editingFood=f.id;
-    fEls.fMeal.value=f.meal||'snack'; fEls.fName.value=f.name;
-    fillFormFrom(f.per100?f:{...f,qty:f.qty??1});
-    $('foodFormTitle').textContent='Edit food'; $('fSubmit').textContent='Save changes'; $('foodCancel').hidden=false;
-    $('foodForm').scrollIntoView({behavior:'smooth',block:'start'});
-  }
+  if(ed) editFood(ed.dataset.editFood);
 });
+$('foodLog').addEventListener('keydown',e=>{
+  const row=e.target.closest('[data-edit-food]');
+  if(row&&(e.key==='Enter'||e.key===' ')&&e.target===row){e.preventDefault();editFood(row.dataset.editFood)}
+});
+// tapping a logged food opens it in the add panel's manual form, ready to change
+function editFood(id){
+  const f=getDay(S.date).foods.find(x=>x.id===id); if(!f) return;
+  openAdder(f.meal||'snack',{manual:true});
+  S.editingFood=f.id;
+  fEls.fName.value=f.name;
+  fillFormFrom(f.per100?f:{...f,qty:f.qty??1});
+  $('foodFormTitle').textContent='Edit food'; $('fSubmit').textContent='Save changes'; $('foodCancel').hidden=false;
+  $('adderTitle').textContent='Edit food';
+}
+
+/* ---------- add food panel ---------- */
+function syncScrollLock(){
+  const open=['onboard','recipe','adder','sheet','power','cal'].some(id=>{const el=$(id);return el&&!el.hidden});
+  document.documentElement.style.overflow=open?'hidden':'';
+}
+function setMeal(m){
+  fEls.fMeal.value=m;
+  document.querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.pick===m)));
+  const sm=$('snapMeal'); if(sm) sm.value=m;
+}
+function showManual(show){
+  $('foodForm').hidden=!show; $('manualBtn').hidden=show;
+  if(show) setTimeout(()=>$('foodForm').scrollIntoView({behavior:'smooth',block:'start'}),60);
+}
+function openAdder(meal,{manual=false}={}){
+  const a=$('adder');
+  setMeal(meal||defaultMeal());
+  $('adderTitle').textContent='Add food';
+  $('adderDate').textContent=S.date===today()?'Today':fmtDate(S.date,{day:'numeric',month:'short'});
+  showManual(manual);
+  if(a.hidden){a.hidden=false; a.scrollTop=0; renderQuickFoods(); syncScrollLock()}
+}
+function closeAdder(){
+  const a=$('adder'); if(a.hidden) return;
+  a.hidden=true;
+  if(S.editingFood) resetFoodForm();
+  S.snap=null; renderSnap(); showManual(false);
+  syncScrollLock();
+}
+document.querySelector('.meal-pick').addEventListener('click',e=>{const b=e.target.closest('[data-pick]'); if(b) setMeal(b.dataset.pick)});
+$('adderClose').addEventListener('click',closeAdder);
+$('manualBtn').addEventListener('click',()=>{showManual(true);setTimeout(()=>fEls.fName.focus({preventScroll:true}),350)});
+$('fab').addEventListener('click',()=>openAdder(defaultMeal()));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('adder').hidden&&$('sheet').hidden&&$('power').hidden) closeAdder()});
 
 // Training
 document.querySelector('#exForm .seg').addEventListener('click',e=>{
@@ -2249,13 +2353,13 @@ function toManualForm(s){
   fEls.fName.value=s.typed.name; fEls.fQty.value=s.typed.servings||1; fEls.fServing.value='';
   fEls.fKcal.value=fEls.fP.value=fEls.fC.value=fEls.fF.value=''; autoKcal();
   S.pendingPhoto=s.thumb||null; S.snap=null; renderSnap(); renderQuickFoods();
-  $('foodForm').scrollIntoView({behavior:'smooth',block:'start'});
+  showManual(true);
   setTimeout(()=>fEls.fKcal.focus({preventScroll:true}),350);
   toast('Enter the calories and macros for this one');
 }
 function renderSnap(){
   const s=S.snap, body=$('snapBody');
-  $('snapHint').textContent=hasKey()?'Snap your plate and Claude works out what is on it, scan a barcode on packaged food, or search foods.':'Snap your plate and say what it is, scan a barcode on packaged food, or search foods.';
+  $('snapHint').textContent=hasKey()?'Photo, barcode, search or type it.':'Barcode, search or type it. Photos keep a picture of your meal.';
   body.hidden=!s; if(!s){body.innerHTML='';return}
   const head=msg=>`<div class="snap-head">${s.thumbUrl?`<img class="snap-thumb" src="${s.thumbUrl}" alt="Your meal photo">`:''}<p>${msg}</p></div>`;
   if(s.status==='loading'){body.innerHTML=head('<span class="pulse"></span>Opening photo…');return}
@@ -2579,9 +2683,9 @@ function openRecipe(food){
   const r=food&&food.recipe;
   S.rec={id:food?food.id:null,name:food?food.name:'',ings:r?clone(r.ingredients):[],cookedG:r&&r.cookedG?r.cookedG:'',servings:r?r.servings:1,
     q:'',results:null,searching:false,notes:[],manual:false,err:''};
-  $('recipe').hidden=false; document.documentElement.style.overflow='hidden'; renderRecipe(); $('recipe').scrollTop=0;
+  $('recipe').hidden=false; syncScrollLock(); renderRecipe(); $('recipe').scrollTop=0;
 }
-function closeRecipe(){S.rec=null;$('recipe').hidden=true;document.documentElement.style.overflow=''}
+function closeRecipe(){S.rec=null;$('recipe').hidden=true;syncScrollLock()}
 function recTotals(){
   const t={kcal:0,p:0,c:0,f:0,g:0};
   for(const i of S.rec.ings){const k=num(i.grams)/100;t.kcal+=i.per100.kcal*k;t.p+=i.per100.p*k;t.c+=i.per100.c*k;t.f+=i.per100.f*k;t.g+=num(i.grams)}
@@ -2751,10 +2855,10 @@ function profileFromOb(d){
 function openOnboarding(){
   const editing=!!(S.profile&&!S.profile.skipped), p=editing?S.profile:{};
   S.ob={step:0,editing,err:'',d:{units:p.units||(S.goals.unit==='lb'?'imperial':'metric'),sex:p.sex||'',age:p.age||'',heightCm:p.heightCm||'',weightKg:p.weightKg||'',activity:p.activity||'',goal:p.goal||'',targetKg:p.targetKg||''}};
-  $('onboard').hidden=false; document.documentElement.style.overflow='hidden';
+  $('onboard').hidden=false; syncScrollLock();
   renderOb();
 }
-function closeOnboarding(){S.ob=null;$('onboard').hidden=true;document.documentElement.style.overflow=''}
+function closeOnboarding(){S.ob=null;$('onboard').hidden=true;syncScrollLock()}
 function choice(group,val,title,desc,cur){
   return `<button type="button" class="choice" role="radio" data-group="${group}" data-val="${val}" aria-checked="${cur===val}"><i class="rd"></i><b>${title}</b>${desc?`<span>${desc}</span>`:''}</button>`;
 }
@@ -2904,7 +3008,7 @@ $('profileEdit').addEventListener('click',openOnboarding);
   save();
   hydrateIcons();
   render();
-  stackCards([$('summary'),...$('panel-'+S.tab).children]); // deal the first screen in on launch
+  stackCards([$('summary'),...screenCards($('panel-'+S.tab))]); // deal the first screen in on launch
   setTimeout(()=>loadIndex().then(renderUsdaSettings).catch(()=>{}),1200); // have the food index ready before the first search renderSnap(); renderAiSettings(); renderUsdaSettings(); renderStorageInfo(); cleanPhotos();
   if(loadError) notice("Your saved log couldn't be read on this phone. If you have a backup, restore it from Goals → Backup.");
   if(restored&&Object.keys(S.days).length) toast('Recovered your log from the safety copy on this phone.');
