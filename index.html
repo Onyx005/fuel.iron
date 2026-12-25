@@ -25,6 +25,7 @@
   --protein:#D24E0E; --protein-soft:#FBE4D8; --carbs:#B07F00; --fat:#7A4FE0;
   --good:#1D7F46; --good-soft:#DCF1E4; --warn:#A65800; --warn-soft:#FAEAD5; --bad:#BD3328;
   --toast-act:#B9C8FF;
+  --accent-deep:#1A3BB0; --good-deep:#125C32; --win-bg:#E9F6EE;
   --display:"Big Shoulders Display","Arial Narrow",Impact,system-ui,sans-serif;
   --body:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   color-scheme:light;
@@ -36,7 +37,7 @@
     --bg:#0E1318; --surface:#161D25; --surface-2:#1D2630; --ink:#E5EAF0; --muted:#8E9BA8; --line:#28323D;
     --accent:#7392FF; --accent-ink:#0B1020; --accent-soft:#1F2A4A;
     --protein:#FF8B4D; --protein-soft:#3A2418; --carbs:#E8BC4A; --fat:#A98EFF;
-    --good:#5CCB8A; --good-soft:#163222; --warn:#F0A54A; --warn-soft:#33240F; --bad:#FF7A6E; --toast-act:#2A55E5;
+    --good:#5CCB8A; --good-soft:#163222; --warn:#F0A54A; --warn-soft:#33240F; --bad:#FF7A6E; --toast-act:#2A55E5; --accent-deep:#4560CC; --good-deep:#2E8A55; --win-bg:#10241A;
     color-scheme:dark;
   }
 }
@@ -295,6 +296,52 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 .nudge{display:flex;gap:12px;align-items:center;background:var(--accent-soft);border-radius:12px;padding:10px 14px;font-size:14px}
 .nudge p{margin:0;flex:1}
 
+/* Feedback: pressable buttons, streak, celebration after logging */
+.btn.primary{box-shadow:0 3px 0 var(--accent-deep);transition:transform .08s ease,box-shadow .08s ease}
+.btn.primary:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--accent-deep)}
+.btn:not(.primary):active:not(:disabled){transform:translateY(1px)}
+.btn.good{background:var(--good);border-color:var(--good);color:#fff;box-shadow:0 4px 0 var(--good-deep);transition:transform .08s ease,box-shadow .08s ease}
+.btn.good:active{transform:translateY(4px);box-shadow:0 0 0 var(--good-deep)}
+.qa{border-bottom-width:3px;transition:transform .08s ease,border-bottom-width .08s ease}
+.qa:active{transform:translateY(2px);border-bottom-width:1px}
+.chip-btn,.res-item,.choice{transition:transform .1s ease}
+.chip-btn:active,.choice:active{transform:scale(.96)}
+.streak{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font:800 17px var(--display);font-variant-numeric:tabular-nums}
+.streak svg{width:14px;height:14px}
+.streak.bump{animation:bump .55s cubic-bezier(.3,1.7,.5,1)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+.sheet.win-sheet{background:var(--win-bg)}
+.win{display:grid;gap:14px;justify-items:center;text-align:center;padding-top:6px}
+.win-badge{position:relative;width:86px;height:86px;border-radius:50%;background:var(--good);display:grid;place-items:center;box-shadow:0 5px 0 var(--good-deep);animation:pop .55s cubic-bezier(.3,1.6,.5,1) both}
+.win-badge svg{width:46px;height:46px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;animation:pop .45s .22s cubic-bezier(.3,1.8,.5,1) both}
+.burst{position:absolute;inset:0;pointer-events:none}
+.burst i{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:2px;background:var(--c);opacity:0;animation:fly .9s .18s cubic-bezier(.15,.8,.3,1) both}
+.burst i:nth-child(3n){border-radius:50%;width:7px;height:7px}
+/* entrances start visible and only move, so nothing can get stuck hidden if animations are paused */
+@keyframes pop{0%{transform:scale(.55)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes fly{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}75%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1);opacity:0}}
+@keyframes rise{from{transform:translateY(14px)}to{transform:none}}
+.win-title{font-family:var(--display);font-weight:800;font-size:38px;line-height:1;text-transform:uppercase;color:var(--good);animation:rise .4s .22s both}
+.win-sub{margin:0;color:var(--muted);font-size:14px;animation:rise .4s .3s both}
+.win-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.win-stat{display:grid;gap:2px;background:var(--surface);border:1px solid var(--line);border-bottom-width:3px;border-radius:12px;padding:10px 6px;animation:rise .4s both}
+.win-stat:nth-child(1){animation-delay:.36s}.win-stat:nth-child(2){animation-delay:.46s}.win-stat:nth-child(3){animation-delay:.56s}
+.win-stat b{font-family:var(--display);font-size:32px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.win-stat span{font-size:12px;color:var(--muted)}
+.win-stat.p b{color:var(--protein)} .win-stat.s b{color:var(--warn)}
+.win-bars{width:100%;display:grid;gap:6px;text-align:left;animation:rise .4s .6s both}
+.win-bar-label{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.win-bar{position:relative;height:16px;border-radius:8px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.win-bar i{position:absolute;inset:0 auto 0 0;border-radius:8px;background:var(--accent);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.win-bar i.p{background:var(--protein)}
+.win-bar i.over{background:var(--warn)}
+.win-bar i::after{content:"";position:absolute;left:7px;right:7px;top:3px;height:3px;border-radius:2px;background:rgba(255,255,255,.35)}
+.milestone{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--good);color:#fff;font-weight:700;font-size:14px;animation:pop .5s 1s both}
+.milestone.warn{background:var(--warn-soft);color:var(--warn)}
+.win .btn.good{width:100%;height:54px;font-size:17px;margin-top:4px}
+.frow.row-new{animation:rowin .7s ease-out}
+@keyframes rowin{from{background:var(--good-soft);transform:translateX(-10px)}to{background:transparent;transform:none}}
+
 /* First-run setup */
 .onboard{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .ob-inner{max-width:560px;min-height:100%;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px;display:flex;flex-direction:column;gap:20px}
@@ -358,13 +405,14 @@ input[type="number"]{font-variant-numeric:tabular-nums}
   .dayrow{grid-template-columns:84px minmax(0,1fr) auto}
   .set{grid-template-columns:20px minmax(0,1fr) auto minmax(0,1fr) auto 36px;gap:6px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.burst{display:none}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
     <div class="brand">Fuel <span>&amp;</span> Iron</div>
+    <span class="streak" id="streak" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 2 4 13.5h6.5L9.5 22 20 10h-6.8z"/></svg><b id="streakN">0</b></span>
     <button id="todayBtn" class="today-pill" type="button" hidden>Back to today</button>
     <div class="datenav">
       <button id="prevDay" type="button" aria-label="Previous day">&#8249;</button>
@@ -503,6 +551,11 @@ input[type="number"]{font-variant-numeric:tabular-nums}
         <p id="importText"></p>
         <div class="btns"><button type="button" class="btn danger" id="importYes">Replace my data</button><button type="button" class="btn" id="importNo">Cancel</button></div>
       </div>
+    </div>
+    <div class="card">
+      <div class="sec-head"><h3>Feedback</h3></div>
+      <label class="check" for="soundToggle"><input type="checkbox" id="soundToggle"> Play a short chime when you log food</label>
+      <p class="hint">Celebrations show after every meal you log. They are shorter if your phone is set to reduce motion.</p>
     </div>
     <div class="card" id="aiCard">
       <div class="sec-head"><h3>Photo recognition</h3><span class="key-status end" id="aiStatus"></span></div>
@@ -693,12 +746,13 @@ function notice(text){const n=$('notice');if(text){n.textContent=text;n.hidden=f
 let sheetResolve=null;
 function confirmAdd(items,{date=S.date,title='Add to your log?',yes='Yes, add it',replacing=null}={}){
   if(sheetResolve) closeSheet(false);
+  clearTimeout(winTimer); winAfter=null; $('sheetBox').classList.remove('win-sheet');
   return new Promise(res=>{
     sheetResolve=res;
     const before=foodTotals(getDay(date).foods), add=foodTotals(items), rem=replacing?foodTotals([replacing]):{kcal:0,p:0,c:0,f:0};
     const after={kcal:before.kcal+add.kcal-rem.kcal,p:before.p+add.p-rem.p}, goal=num(S.goals.kcal);
     const when=date===today()?'today':fmtDate(date,{weekday:'long',day:'numeric',month:'short'});
-    const meals=[...new Set(items.map(i=>MEALS.find(m=>m[0]===(i.meal||'snack'))[1].toLowerCase()))].join(' and ');
+    const meals=mealsLabel(items);
     const warns=accuracyChecks(items);
     $('sheetBox').innerHTML=`<h2 id="sheetTitle">${esc(title)}</h2>
       <p class="hint">Check the amounts before saving. ${items.length>1?'These go':'This goes'} into <b>${esc(meals)}</b>, ${esc(when)}.</p>
@@ -731,21 +785,118 @@ function closeSheet(ok){
   $('sheet').hidden=true; document.documentElement.style.overflow=S.ob?'hidden':'';
   const r=sheetResolve; sheetResolve=null; if(r) r(ok);
 }
+function mealsLabel(items){return [...new Set(items.map(i=>MEALS.find(m=>m[0]===(i.meal||'snack'))[1].toLowerCase()))].join(' and ')}
 $('sheet').addEventListener('click',e=>{
+  if(e.target.closest('[data-win]')) return closeWin();
   const b=e.target.closest('[data-sheet]');
-  if(b) return closeSheet(b.dataset.sheet==='yes');
-  if(e.target===$('sheet')) closeSheet(false);
+  if(b){ if(b.dataset.sheet==='yes') unlockAudio(); return closeSheet(b.dataset.sheet==='yes') }
+  if(e.target===$('sheet')) return $('sheetBox').classList.contains('win-sheet')?closeWin():closeSheet(false);
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden) closeSheet(false)});
-// Confirm, then add. `prep` runs only after the user says yes (e.g. storing a photo).
+$('sheetBox').addEventListener('pointerdown',()=>{if($('sheetBox').classList.contains('win-sheet')) clearTimeout(winTimer)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden){$('sheetBox').classList.contains('win-sheet')?closeWin():closeSheet(false)}});
+// Confirm, then add, then celebrate. `prep` runs only after the user says yes (e.g. storing a photo).
 async function addFoods(items,{date=S.date,title,yes,prep}={}){
   if(!items.length) return false;
   if(!await confirmAdd(items,{date,title,yes})) return false;
   if(prep) prep(items);
+  const before=foodTotals(getDay(date).foods), streakBefore=streakDays();
+  markNew(items);
   updateDay(date,d=>{for(const it of items) d.foods.push(it)});
-  savedToast(items);
+  afterLog(items,before,date,streakBefore);
   return true;
 }
+function afterLog(items,before,date,streakBefore){
+  if(S.lastSaved&&S.lastSaved.ok) celebrate({items,before,after:foodTotals(getDay(date).foods),date,streakBefore});
+  else savedToast(items);
+}
+function markNew(items){S.justAdded=new Set(items.map(i=>i.id));clearTimeout(markNew.t);markNew.t=setTimeout(()=>{S.justAdded=null},1500)}
+
+/* ---------- celebration after logging (original micro-interactions, no characters) ---------- */
+let soundOn=true; try{soundOn=localStorage.getItem('fuel-iron.sound')!=='off'}catch(e){}
+let actx=null, winTimer=null, winAfter=null, bumpStreak=false;
+function unlockAudio(){ if(!soundOn) return; try{actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume()}catch(e){} }
+function chime(big){
+  if(!soundOn||!actx) return;
+  try{
+    const notes=big?[523.25,659.25,783.99,1046.5]:[659.25,987.77];
+    notes.forEach((f,i)=>{
+      const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime+0.02+i*0.09;
+      o.type='triangle'; o.frequency.value=f;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.14,t+0.015); g.gain.exponentialRampToValueAtTime(0.001,t+0.32);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+0.35);
+    });
+  }catch(e){}
+}
+function reduceMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
+function countUp(el,from,to,ms=700){
+  if(!el) return;
+  if(reduceMotion()){el.textContent=fmt(to);return}
+  const t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-k,3); el.textContent=fmt(from+(to-from)*e); if(k<1) requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+  setTimeout(()=>{el.textContent=fmt(to)},ms+150); // lands on the right number even if frames are skipped
+}
+function streakDays(){
+  let d=today(), n=0;
+  if(!(S.days[d]&&S.days[d].foods.length)) d=addDays(d,-1);
+  while(S.days[d]&&S.days[d].foods.length){n++;d=addDays(d,-1)}
+  return n;
+}
+function celebrate({items,before,after,date,streakBefore}){
+  const g=num(S.goals.kcal), pMin=num(S.goals.proteinMin), pMax=Math.max(num(S.goals.proteinMax),pMin);
+  const add=foodTotals(items), streak=streakDays(), isToday=date===today();
+  const ms=[];
+  if(pMin&&before.p<pMin&&after.p>=pMin) ms.push({text:'Protein target reached for today',key:'protein'});
+  if(g&&before.kcal<g*0.9&&after.kcal>=g*0.9&&after.kcal<=g*1.05) ms.push({text:'Right on your calorie target'});
+  if(isToday&&streak>streakBefore&&streak>=2) ms.push({text:`${streak}-day logging streak`});
+  if(g&&before.kcal<=g*1.05&&after.kcal>g*1.05) ms.push({text:`That puts you ${fmt(after.kcal-g)} kcal over today's target`,warn:true});
+  const big=ms.some(m=>!m.warn);
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const title=ms.some(m=>m.key==='protein')?'Protein goal hit!':big?pick(['Amazing!','Crushing it!','Big win!']):pick(['Logged!','Nice one!','Got it!','On the board!','Fuelled up!']);
+  const colors=['var(--accent)','var(--protein)','var(--carbs)','var(--fat)','var(--good)'], n=big?28:16;
+  const burst=Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+Math.random()*0.35, d=62+Math.random()*(big?95:55);
+    return `<i style="--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px;--r:${Math.round(Math.random()*540-270)}deg;--c:${colors[i%colors.length]}"></i>`}).join('');
+  const pct=v=>g?Math.min(100,v/g*100):0, pScale=Math.max(pMax*1.15,after.p,1), over=g&&after.kcal>g*1.05;
+  const box=$('sheetBox');
+  box.classList.add('win-sheet');
+  box.innerHTML=`<div class="win">
+    <div class="win-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg><div class="burst">${burst}</div></div>
+    <h2 class="win-title" id="sheetTitle">${esc(title)}</h2>
+    <p class="win-sub">${esc(items.length===1?items[0].name:items.length+' items')} added to ${esc(mealsLabel(items))}${isToday?'':', '+esc(fmtDate(date))}</p>
+    <div class="win-stats">
+      <div class="win-stat"><b data-to="${r0(add.kcal)}">0</b><span>kcal added</span></div>
+      <div class="win-stat p"><b data-to="${r0(add.p)}">0</b><span>g protein</span></div>
+      <div class="win-stat s"><b data-to="${streak}">0</b><span>day streak</span></div>
+    </div>
+    <div class="win-bars">
+      <div class="win-bar-label"><span>Calories ${isToday?'today':'that day'}</span><span>${fmt(after.kcal)}${g?` / ${fmt(g)}`:''} kcal</span></div>
+      <div class="win-bar"><i class="${over?'over':''}" data-to="${pct(after.kcal)}" style="width:${pct(before.kcal)}%"></i></div>
+      <div class="win-bar-label"><span>Protein</span><span>${fmt(after.p)}${pMin?` / ${fmt(pMin)}${pMax>pMin?'–'+fmt(pMax):''}`:''} g</span></div>
+      <div class="win-bar"><i class="p" data-to="${Math.min(100,after.p/pScale*100)}" style="width:${Math.min(100,before.p/pScale*100)}%"></i></div>
+    </div>
+    ${ms.map(m=>`<span class="milestone${m.warn?' warn':''}">${esc(m.text)}</span>`).join('')}
+    <button type="button" class="btn good" data-win="ok">Continue</button>
+  </div>`;
+  $('sheet').hidden=false; document.documentElement.style.overflow='hidden';
+  chime(big);
+  box.querySelectorAll('.win-stat b').forEach((b,i)=>setTimeout(()=>countUp(b,0,num(b.dataset.to),650),reduceMotion()?0:400+i*110));
+  setTimeout(()=>box.querySelectorAll('.win-bar i').forEach(i=>{i.style.width=i.dataset.to+'%'}),reduceMotion()?0:500);
+  winAfter={from:before.kcal,to:after.kcal};
+  bumpStreak=isToday&&streak>streakBefore;
+  clearTimeout(winTimer);
+  if(!ms.length) winTimer=setTimeout(closeWin,3000); // plain logs close by themselves; milestones wait for Continue
+  setTimeout(()=>{const c=box.querySelector('[data-win]'); if(c) c.focus({preventScroll:true})},60);
+}
+function closeWin(){
+  clearTimeout(winTimer);
+  const box=$('sheetBox'); if($('sheet').hidden||!box.classList.contains('win-sheet')) return;
+  $('sheet').hidden=true; box.classList.remove('win-sheet'); document.documentElement.style.overflow=S.ob?'hidden':'';
+  const w=winAfter; winAfter=null;
+  if(w&&S.date===today()) countUp(document.querySelector('#summary .big'),w.from,w.to,700);
+  if(bumpStreak){const s=$('streak'); if(s&&!s.hidden){s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump')} bumpStreak=false}
+}
+$('soundToggle').checked=soundOn;
+$('soundToggle').addEventListener('change',e=>{soundOn=e.target.checked;try{localStorage.setItem('fuel-iron.sound',soundOn?'on':'off')}catch(err){} if(soundOn){unlockAudio();chime(false)}});
 function savedToast(items){
   const kc=items.reduce((a,i)=>a+num(i.kcal)*num(i.qty),0);
   if(S.lastSaved&&S.lastSaved.ok) toast(`Saved to your log: ${items.length===1?items[0].name:items.length+' items'} · ${fmt(kc)} kcal`);
@@ -779,6 +930,9 @@ function renderHeader(){
   const t=today();
   $('dateLabel').textContent = S.date===t ? 'Today' : S.date===addDays(t,-1) ? 'Yesterday' : fmtDate(S.date);
   $('todayBtn').hidden = S.date===t;
+  const sk=streakDays();
+  $('streak').hidden=sk<1; $('streakN').textContent=sk;
+  $('streak').title=$('streak').ariaLabel=`${sk}-day logging streak`;
   $('nextDay').disabled = S.date>=t;
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.tab===S.tab)));
   for(const p of ['food','train','progress','goals']) $('panel-'+p).hidden = p!==S.tab;
@@ -888,7 +1042,7 @@ function renderFoodLog(){
     const saving=S.savingMeal===m;
     return `<div class="meal"><div class="meal-head">${label}<span class="meal-head-r"><span>${fmt(tt.kcal)} kcal · ${fmt(tt.p)} g protein</span>${saving?'':`<button type="button" class="link" data-save-meal="${m}">Save as meal</button>`}</span></div>
       ${saving?`<form class="save-meal live" data-save-form="${m}"><input id="saveMealName" maxlength="40" aria-label="Meal name" value="${esc('My '+label.toLowerCase())}"><button type="submit" class="btn primary">Save</button><button type="button" class="btn" data-save-cancel>Cancel</button></form>`:''}
-      ${items.map(f=>{const q=num(f.qty);return `<div class="frow">
+      ${items.map(f=>{const q=num(f.qty);return `<div class="frow${S.justAdded&&S.justAdded.has(f.id)?' row-new':''}">
         <div class="fmain">${f.photo?`<img class="fthumb" data-photo="${esc(f.photo)}" alt="">`:''}<div><div class="fname">${esc(f.name)}</div>
           <div class="fmeta">${q!==1?`${r1(q)} × `:''}${f.serving?esc(f.serving)+' · ':''}<span class="mp">P</span> ${fmt(num(f.p)*q)} · <span class="mc">C</span> ${fmt(num(f.c)*q)} · <span class="mf">F</span> ${fmt(num(f.f)*q)}</div></div></div>
         <div class="fkcal">${fmt(num(f.kcal)*q)}<small>kcal</small></div>
@@ -1198,6 +1352,8 @@ $('foodForm').addEventListener('submit',async e=>{
   } else {
     if(!await confirmAdd([entry],{date})) return;
     if(S.pendingPhoto){entry.photo=storePhoto(S.pendingPhoto); S.pendingPhoto=null}
+    var before=foodTotals(getDay(date).foods), streakBefore=streakDays();
+    markNew([entry]);
     updateDay(date,d=>d.foods.push(entry),false);
   }
   if($('fSave').checked){
@@ -1207,9 +1363,9 @@ $('foodForm').addEventListener('submit',async e=>{
     if(i>=0){item.id=S.foods[i].id;if(S.foods[i].recipe)item.recipe=S.foods[i].recipe;S.foods[i]=item}else S.foods.push(item);
     save();
   }
-  savedToast([entry]);
   resetFoodForm(); render();
-  if(!editing) fEls.fName.blur();
+  if(editing) savedToast([entry]);
+  else{fEls.fName.blur(); afterLog([entry],before,date,streakBefore)}
 });
 document.querySelector('.quick-tabs').addEventListener('click',e=>{
   const b=e.target.closest('[data-qt]'); if(!b) return;
