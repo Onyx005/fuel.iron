@@ -768,6 +768,20 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 .streak{font-size:15px}
 .tabs button{font-weight:700}
 
+/* Manual entry: live match */
+#foodForm.auto .basis-row,#foodForm.auto .g-macros,#foodForm.auto #fHint,#foodForm.auto #fTotal{display:none}
+.auto-box{display:grid;gap:10px;border-radius:14px;background:var(--surface-2);padding:14px}
+.auto-opts{display:flex;flex-wrap:wrap;gap:8px}
+.auto-opts .chip-btn{background:var(--surface);font-weight:600}
+.auto-opts .chip-btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.auto-tot{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:8px;align-items:end}
+.auto-tot b{display:block;font:800 22px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.auto-tot .k b{font-size:34px}
+.auto-tot small{font-size:13px;font-weight:600}
+.auto-tot span{font-size:12px;color:var(--muted)}
+.auto-note{margin:0;font-size:14px;font-weight:600;color:var(--warn)}
+.auto-links{display:flex;flex-wrap:wrap;gap:4px 18px}
+
 /* Big effects, limit warning, profile photo */
 .fx{position:fixed;inset:0;width:100%;height:100%;z-index:70;pointer-events:none}
 .rays{position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(var(--ray,rgba(92,203,138,.34)) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);will-change:transform;animation:pwSpin 16s linear infinite}
@@ -1095,10 +1109,11 @@ input[type="number"]{font-variant-numeric:tabular-nums}
         <label for="fMeal" hidden>Meal<select id="fMeal">
           <option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="dinner">Dinner</option><option value="snack">Snack</option>
         </select></label>
-        <label for="fName" class="f-name">Food<input id="fName" list="dishList" placeholder="e.g. Chicken breast" required maxlength="80"></label>
+        <label for="fName" class="f-name">Food<input id="fName" placeholder="e.g. 250 g chicken breast" autocapitalize="off" required maxlength="80"></label>
         <label for="fServing" id="fServingWrap">Serving<input id="fServing" placeholder="1 bowl" maxlength="30"></label>
         <label for="fQty"><span id="fQtyLabel">Servings</span><input id="fQty" type="number" inputmode="decimal" step="any" min="0" value="1"></label>
       </div>
+      <div id="autoBox" class="auto-box" aria-live="polite" hidden></div>
       <div class="basis-row"><span class="hint">Numbers below are</span>
         <div class="seg" role="group" aria-label="Numbers are per">
           <button type="button" data-basis="serving" aria-pressed="true">Per serving</button>
@@ -1724,7 +1739,7 @@ function renderQuickFoods(){
       :'<p class="empty">Log a meal you eat often, then tap "Save as meal" next to it in your log. After that it is one tap here.</p>';
     return;
   }
-  const q=key($('fName').value);
+  const q=parseAmount($('fName').value).name;
   if(!S.foods.length){el.innerHTML='<p class="empty">Foods you save show up here. Tick "Save to My foods" when you add something you eat often.</p>';return}
   let list=[...S.foods].sort((a,b)=>a.name.localeCompare(b.name));
   if(q && !S.editingFood) {const f=list.filter(x=>key(x.name).includes(q)); if(f.length) list=f;}
@@ -2396,23 +2411,19 @@ function fillFormFrom(m){
   autoKcal(); renderFormTotal();
 }
 setBasis(S.basis);
-fEls.fName.addEventListener('input',()=>{
-  const m=S.foods.find(f=>key(f.name)===key(fEls.fName.value))||DISHES.find(f=>key(f.name)===key(fEls.fName.value));
-  if(m && !S.editingFood) fillFormFrom({...m,qty:undefined});
-  renderQuickFoods();
-});
+fEls.fName.addEventListener('input',()=>{queueAuto(); renderQuickFoods()});
 function resetFoodForm(){
   S.editingFood=null; const meal=fEls.fMeal.value;
-  $('foodForm').reset(); fEls.fMeal.value=meal; fEls.fQty.value='1'; autoKcal();
+  $('foodForm').reset(); fEls.fMeal.value=meal; S.auto=null; S.autoOff=false; S.autoG=null; let b='serving'; try{b=localStorage.getItem('fuel-iron.basis')==='100g'?'100g':b}catch(e){} setBasis(b); fEls.fQty.value=b==='100g'?'100':'1'; renderAuto(); autoKcal();
   $('foodFormTitle').textContent='Enter manually'; $('fSubmit').textContent='Add to log'; $('foodCancel').hidden=true; $('adderTitle').textContent='Add food';
   renderQuickFoods(); renderFormTotal();
 }
 $('foodCancel').onclick=()=>{const wasEdit=!!S.editingFood; resetFoodForm(); if(wasEdit) closeAdder(); else showManual(false)};
 function formEntry(){
-  const name=fEls.fName.value.trim(); if(!name) return null;
+  const auto=autoOn(), un=!auto&&S.auto&&S.auto.a&&!S.auto.opts.length&&!S.autoOff&&!S.editingFood?S.auto.a.name:'', name=auto?autoTitle():un?un.charAt(0).toUpperCase()+un.slice(1):fEls.fName.value.trim(); if(!name) return null;
   const p=r1(num(fEls.fP.value)), c=r1(num(fEls.fC.value)), f=r1(num(fEls.fF.value));
   const kcal = fEls.fKcal.value.trim()===''? r0(p*4+c*4+f*9) : r1(num(fEls.fKcal.value));
-  const base={id:S.editingFood||uid(), meal:fEls.fMeal.value, name};
+  const base={id:S.editingFood||uid(), meal:fEls.fMeal.value, name, ...(auto?{src:autoOpt().src}:{})};
   if(S.basis==='100g'){
     const g=fEls.fQty.value.trim()===''?100:r1(num(fEls.fQty.value))||100, k=g/100;
     return {...base, serving:`${r1(g)} g`, qty:1, kcal:r0(kcal*k), p:r1(p*k), c:r1(c*k), f:r1(f*k), grams:g, per100:{kcal,p,c,f}};
@@ -2431,6 +2442,8 @@ function renderFormTotal(){
 $('foodForm').addEventListener('input',renderFormTotal);
 $('foodForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  if(autoT) runAuto(); // typed and submitted before the lookup ran
+  if(S.auto&&S.auto.loading){try{await loadIndex()}catch(err){} runAuto()}
   const entry=formEntry(); if(!entry) return;
   const editing=S.editingFood, date=S.date;
   if(editing){
@@ -2531,6 +2544,7 @@ function editFood(id){
   S.editingFood=f.id;
   fEls.fName.value=f.name;
   fillFormFrom(f.per100?f:{...f,qty:f.qty??1});
+  renderAuto();
   $('foodFormTitle').textContent='Edit food'; $('fSubmit').textContent='Save changes'; $('foodCancel').hidden=false;
   $('adderTitle').textContent='Edit food';
 }
@@ -2546,6 +2560,7 @@ function setMeal(m){
   const sm=$('snapMeal'); if(sm) sm.value=m;
 }
 function showManual(show){
+  if(show) loadIndex().catch(()=>{});
   $('foodForm').hidden=!show; $('manualBtn').hidden=show;
   if(show) setTimeout(()=>$('foodForm').scrollIntoView({behavior:'smooth',block:'start'}),60);
 }
@@ -2960,6 +2975,7 @@ async function analyze(text){
   renderSnap();
 }
 function toManualForm(s){
+  S.auto=null; S.autoOff=true; renderAuto(); // you chose to type the numbers yourself
   fEls.fName.value=s.typed.name; fEls.fQty.value=s.typed.servings||1; fEls.fServing.value='';
   fEls.fKcal.value=fEls.fP.value=fEls.fC.value=fEls.fF.value=''; autoKcal();
   S.pendingPhoto=s.thumb||null; S.snap=null; renderSnap(); renderQuickFoods();
@@ -3078,16 +3094,17 @@ async function offSearch(q){
 let usdaIndex=null, idxP=null;
 function loadIndex(){
   return idxP||(idxP=fetch('foods-usda.json').then(r=>{if(!r.ok) throw new Error(r.status); return r.json()}).then(d=>{
-    usdaIndex=d.foods.map(f=>({n:f[0],l:f[0].toLowerCase(),cat:d.cats[f[1]]||'',k:f[2],p:f[3],c:f[4],f:f[5],t:f[7],por:f[8]||[]}));
+    usdaIndex=d.foods.map(f=>({n:f[0],l:f[0].toLowerCase(),cat:d.cats[f[1]]||'',k:Math.max(0,f[2]),p:Math.max(0,f[3]),c:Math.max(0,f[4]),f:Math.max(0,f[5]),t:f[7],por:f[8]||[]}));
     return usdaIndex;
   }).catch(e=>{idxP=null;throw e}));
 }
+const US_WORDS={mince:'ground',minced:'ground',yoghurt:'yogurt',courgette:'zucchini',courgettes:'zucchini',aubergine:'eggplant',prawn:'shrimp',prawns:'shrimp',
+    coriander:'cilantro',rocket:'arugula',capsicum:'peppers',porridge:'oats',crisps:'potato chips',chips:'french fries',biscuit:'cookie',biscuits:'cookies',
+    mangetout:'snow peas',swede:'rutabaga',beetroot:'beets',jam:'jams',sultanas:'raisins',coriander:'cilantro',scone:'biscuits',minced:'ground'};
 function searchIndex(q,limit=10){
   if(!usdaIndex) return [];
   // USDA uses American names; translate common UK/other words first
-  const SYN={mince:'ground',minced:'ground',yoghurt:'yogurt',courgette:'zucchini',courgettes:'zucchini',aubergine:'eggplant',prawn:'shrimp',prawns:'shrimp',
-    coriander:'cilantro',rocket:'arugula',capsicum:'peppers',porridge:'oats',crisps:'potato chips',chips:'french fries',biscuit:'cookie',biscuits:'cookies',
-    mangetout:'snow peas',swede:'rutabaga',beetroot:'beets',jam:'jams',sultanas:'raisins',coriander:'cilantro',scone:'biscuits',minced:'ground'};
+  const SYN=US_WORDS;
   const words=key(q).split(/[\s,]+/).filter(w=>w.length>1).flatMap(w=>(SYN[w]||w).split(' ')); if(!words.length) return [];
   const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), stemOf=w=>w.length>3&&/s$/.test(w)?w.replace(/(es|s)$/,''):w;
   const terms=words.map(w=>{const stem=stemOf(w); return {stem, whole:new RegExp(`(^|[^a-z])${rx(stem)}(s|es)?([^a-z]|$)`), start:new RegExp(`(^|[^a-z])${rx(stem)}`)}});
@@ -3120,12 +3137,13 @@ function searchIndex(q,limit=10){
     per100:{kcal:f.k,p:f.p,c:f.c,f:f.f},servingG:f.por[0]?f.por[0][1]:null,servingLabel:f.por[0]?f.por[0][0]:'',portions:f.por}));
 }
 async function runSearch(q){
-  const s=S.snap; s.q=q; s.searching=true; s.results=null; s.err=''; s.notes=[]; renderSnap();
+  const s=S.snap; s.q=q; s.amt=parseAmount(q); if(s.amt.n&&s.amt.name.length>1) q=s.q=s.amt.name; s.searching=true; s.results=null; s.err=''; s.notes=[]; renderSnap();
   const words=key(q).split(/\s+/).filter(Boolean), match=n=>words.every(w=>key(n).includes(w));
   const mine=S.foods.filter(f=>match(f.name)).map(f=>f.per100?productFromFood(f):({...f,local:true,mine:true})).slice(0,4);
   try{await loadIndex()}catch(e){s.notes.push("The built-in USDA food data didn't load. Check your connection once so it can be saved for offline use.")}
   if(S.snap!==s||s.q!==q) return;
-  const lab=searchIndex(q,10), dishes=DISHES.filter(d=>match(d.name)).map(d=>({...d,local:true})).slice(0,4);
+  const r0=resolveFood(q), best=(r0.common?[r0.opts[r0.pick],...r0.opts.filter((o,i)=>i!==r0.pick)]:[]).map(o=>({name:o.name,brand:o.label,source:o.src==='usda-f'?'USDA Foundation Foods: lab analysed':'USDA SR Legacy: USDA reference data',src:o.src,per100:o.per100,servingG:o.pc||(o.por[0]?o.por[0][1]:null),servingLabel:'',portions:o.por}));
+  const lab=[...best,...searchIndex(q,10).filter(x=>!best.some(b=>b.name===x.name))].slice(0,12), dishes=DISHES.filter(d=>match(d.name)).map(d=>({...d,local:true})).slice(0,4);
   // show the accurate built-in results straight away, then add branded products from Open Food Facts
   s.results=[...mine,...lab,...dishes]; renderSnap();
   let off=[];
@@ -3137,7 +3155,7 @@ async function runSearch(q){
 }
 function openProduct(s,p){
   s.prev=s.status==='looking'?'barcode':s.status;
-  s.product=p; s.grams=p.servingG?r1(p.servingG):100; s.status='product'; renderSnap();
+  s.product=p; {const g=s.amt&&gramsOf({por:p.portions||[],pc:num(p.servingG)},s.amt); s.grams=g?r1(g):p.servingG?r1(p.servingG):100} s.status='product'; renderSnap();
 }
 async function lookupCode(code){
   const s=S.snap; s.status='looking'; s.code=code; s.err=''; renderSnap();
@@ -3215,7 +3233,7 @@ $('snapBody').addEventListener('submit',e=>{
   const q=$('searchQ').value.trim(); if(q.length<2){toast('Type at least 2 letters.');return}
   $('searchQ').blur(); runSearch(q);
 });
-$('snapBody').addEventListener('click',e=>{
+$('snapBody').addEventListener('click',async e=>{
   const s=S.snap; if(!s) return;
   const gb=e.target.closest('[data-grams]');
   if(gb){s.grams=num(gb.dataset.grams);renderSnap();return}
@@ -3255,6 +3273,11 @@ $('snapBody').addEventListener('click',e=>{
     const name=s.typed.name.trim(), servings=num(s.typed.servings)||1;
     if(!name){s.err='Type the name of the dish first.';renderSnap();$('snapName').focus();return}
     s.typed={name,servings};
+    if(parseAmount(name).n){ // "250 g chicken breast": weigh it instead of guessing servings
+      try{await loadIndex()}catch(err){} if(S.snap!==s) return;
+      const r=resolveFood(name), o=r.opts[r.pick];
+      if(o&&o.per100){s.amt=r.a; const g=gramsOf(o,r.a); openProduct(s,{name:o.name,brand:'',source:o.src==='local'?'Typical values':srcLabel(o.src),src:o.src,per100:o.per100,servingG:o.pc||null,servingLabel:o.pc?`${r1(o.pc)} g`:'',portions:o.por}); if(g){s.grams=r1(g);renderSnap()} return}
+    }
     const local=lookupDish(name);
     if(local){s.dishes=[{...dishFrom({...local,servings}),name:local.name}];s.source='local';s.note='';s.status='result';renderSnap();return}
     if(hasKey()){analyze(`I ate: ${name}. Servings eaten: ${r1(servings)}. Estimate one typical serving of this dish and set servings to ${r1(servings)}.`);return}
@@ -3600,6 +3623,353 @@ $('obForm').addEventListener('submit',e=>{
   renderOb(); if(!err) $('onboard').scrollTop=0;
 });
 $('profileEdit').addEventListener('click',openOnboarding);
+
+/* ---------- "250 grams of chicken breast": read the amount and the food, then fill in the macros ----------
+   Everyday foods point at hand-checked USDA entries, so "chicken breast" can't land on deli slices.
+   aliases | grams per piece ("s" = per slice) | Label:USDA name;Label:USDA name (the first one is the default) */
+const EVERYDAY=`chicken breast/chicken fillet/chicken breast fillet/chicken breast meat|174|Cooked:Chicken, broilers or fryers, breast, meat only, cooked, roasted;Raw:Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw;Fried:Chicken, broilers or fryers, breast, meat only, cooked, fried
+chicken thigh/chicken thigh fillet|111|Cooked:Chicken, broilers or fryers, thigh, meat only, cooked, roasted;Raw:Chicken, thigh, boneless, skinless, raw
+chicken drumstick/chicken leg|96|Cooked:Chicken, broilers or fryers, dark meat, drumstick, meat only, cooked, roasted;With skin:Chicken, broilers or fryers, drumstick, meat and skin, cooked, roasted;Raw:Chicken, broilers or fryers, dark meat, drumstick, meat only, raw
+chicken wing|34|Cooked:Chicken, broilers or fryers, wing, meat and skin, cooked, roasted;Raw:Chicken, wing, meat and skin, raw
+chicken|0|Breast:Chicken, broilers or fryers, breast, meat only, cooked, roasted;Thigh:Chicken, broilers or fryers, thigh, meat only, cooked, roasted;Raw breast:Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw;Raw thigh:Chicken, thigh, boneless, skinless, raw
+chicken mince/minced chicken/ground chicken|0|Cooked:Chicken, ground, crumbles, cooked, pan-browned;Raw:Chicken, ground, raw
+chicken liver|44|Cooked:Chicken, liver, all classes, cooked, simmered
+turkey mince/minced turkey/ground turkey|0|Cooked:Turkey, Ground, cooked;Raw:Turkey, Ground, raw
+turkey breast/turkey|0|Cooked:Turkey, whole, breast, meat only, cooked, roasted
+beef mince/minced beef/ground beef/mince/mince beef|0|Cooked, 10% fat:Beef, ground, 90% lean meat / 10% fat, crumbles, cooked, pan-browned;Raw, 10% fat:Beef, ground, 90% lean meat / 10% fat, raw;Cooked, 5% fat:Beef, ground, 95% lean meat / 5% fat, crumbles, cooked, pan-browned;Raw, 5% fat:Beef, ground, 95% lean meat / 5% fat, raw;Cooked, 20% fat:Beef, ground, 80% lean meat / 20% fat, crumbles, cooked, pan-browned;Raw, 20% fat:Beef, ground, 80% lean meat / 20% fat, raw
+steak/beef steak/sirloin steak/sirloin/beef|0|Cooked:Beef, top sirloin, steak, separable lean only, trimmed to 1/8" fat, all grades, cooked, broiled;Raw:Beef, top sirloin, steak, separable lean only, trimmed to 1/8" fat, all grades, raw
+ribeye/ribeye steak/rib eye steak|0|Cooked:Beef, ribeye cap steak, boneless, separable lean only, trimmed to 0" fat, choice, cooked, grilled
+fillet steak/beef tenderloin/filet mignon/beef fillet|0|Cooked:Beef, tenderloin, steak, separable lean only, trimmed to 1/8" fat, choice, cooked, broiled
+lamb mince/minced lamb/ground lamb|0|Cooked:Lamb, ground, cooked, broiled;Raw:Lamb, ground, raw
+pork mince/minced pork/ground pork|0|Cooked:Pork, fresh, ground, cooked;Raw:Pork, fresh, ground, raw
+pork chop/pork loin/pork|0|Cooked:Pork, fresh, loin, sirloin (chops), bone-in, separable lean only, cooked, broiled
+pork tenderloin/pork fillet|0|Cooked:Pork, fresh, loin, tenderloin, separable lean only, cooked, roasted
+bacon/bacon rasher|8s|Cooked:Pork, cured, bacon, cooked, baked
+ham/sliced ham|28s|:Ham, sliced, regular (approximately 11% fat)
+salami|10s|:Salami, dry or hard, pork
+salmon/salmon fillet|178|Cooked:Fish, salmon, Atlantic, farmed, cooked, dry heat;Raw:Fish, salmon, Atlantic, farmed, raw;Smoked:Fish, salmon, chinook, smoked
+smoked salmon|0|:Fish, salmon, chinook, smoked
+tuna/tuna canned/canned tuna/tinned tuna/tuna can/tuna in water/tuna can in water|107|In water:Fish, tuna, light, canned in water, drained solids;In oil:Fish, tuna, light, canned in oil, drained solids;Fresh, cooked:Fish, tuna, yellowfin, fresh, cooked, dry heat
+tuna steak|0|Cooked:Fish, tuna, yellowfin, fresh, cooked, dry heat;Raw:Fish, tuna, fresh, yellowfin, raw
+cod/cod fillet/white fish/fish/fish fillet|180|Cooked:Fish, cod, Atlantic, cooked, dry heat;Raw:Fish, cod, Atlantic, raw
+haddock|150|Cooked:Fish, haddock, cooked, dry heat
+tilapia/tilapia fillet|87|Cooked:Fish, tilapia, cooked, dry heat;Raw:Fish, tilapia, raw
+mackerel|88|Cooked:Fish, mackerel, Atlantic, cooked, dry heat
+sardine|12|In oil:Fish, sardine, Atlantic, canned in oil, drained solids with bone
+prawn/shrimp/king prawn|6|Cooked:Crustaceans, shrimp, cooked;Raw:Crustaceans, shrimp, raw
+egg/whole egg|50|Boiled:Egg, whole, cooked, hard-boiled;Fried:Egg, whole, cooked, fried;Scrambled:Egg, whole, cooked, scrambled;Raw:Egg, whole, raw, fresh
+egg white|33|:Egg, white, raw, fresh
+egg yolk|17|:Egg, yolk, raw, fresh
+rice/white rice/basmati rice/jasmine rice/long grain rice/basmati/steamed rice|0|Cooked:Rice, white, long-grain, regular, enriched, cooked;Dry:Rice, white, long-grain, regular, raw, enriched
+brown rice|0|Cooked:Rice, brown, long-grain, cooked;Dry:Rice, brown, long-grain, raw
+pasta/spaghetti/penne/macaroni/fusilli|0|Cooked:Pasta, cooked, unenriched, without added salt;Dry:Pasta, dry, enriched
+whole wheat pasta/wholewheat pasta/wholemeal pasta/whole grain pasta|0|Cooked:Pasta, whole-wheat, cooked;Dry:Pasta, whole-wheat, dry
+egg noodle/noodle|0|Cooked:Noodles, egg, enriched, cooked;Dry:Noodles, egg, dry, enriched
+rice noodle|0|Cooked:Rice noodles, cooked;Dry:Rice noodles, dry
+quinoa|0|Cooked:Quinoa, cooked;Dry:Quinoa, uncooked
+couscous|0|Cooked:Couscous, cooked;Dry:Couscous, dry
+bulgur/bulgur wheat|0|Cooked:Bulgur, cooked;Dry:Bulgur, dry
+oat/rolled oat/porridge oat/oatmeal|0|Dry:Oats, whole grain, rolled, old fashioned;Cooked with water:Cereals, oats, regular and quick, unenriched, cooked with water
+porridge|0|Cooked with water:Cereals, oats, regular and quick, unenriched, cooked with water;Dry:Oats, whole grain, rolled, old fashioned
+potato|173|Boiled:Potatoes, boiled, cooked without skin, flesh, without salt;Baked:Potatoes, baked, flesh and skin, without salt;Raw:Potatoes, flesh and skin, raw
+mashed potato/mash|0|:Potatoes, mashed, home-prepared, whole milk and butter added
+sweet potato|114|Baked:Sweet potato, cooked, baked in skin, flesh, without salt;Raw:Sweet potatoes, orange flesh, without skin, raw
+white bread/bread/toast|29s|White:Bread, white, commercially prepared;Wholemeal:Bread, whole-wheat, commercially prepared
+brown bread/brown toast/wholemeal toast/whole wheat toast/wholemeal bread/whole wheat bread/wholewheat bread/wholegrain bread|32s|:Bread, whole-wheat, commercially prepared
+rye bread|32s|:Bread, rye
+sourdough/sourdough bread/baguette/french bread|40s|:Bread, french or vienna (includes sourdough)
+pita/pitta/pita bread/pitta bread|60|:Bread, pita, white, enriched
+naan/naan bread|90|:Bread, naan, plain, commercially prepared, refrigerated
+roti/chapati/chapatti|68|:Bread, chapati or roti, plain, commercially prepared
+tortilla/wrap/tortilla wrap/flour tortilla|48|:Tortillas, ready-to-bake or -fry, flour, refrigerated
+corn tortilla|24|:Tortillas, ready-to-bake or -fry, corn
+bagel/plain bagel|105|:Bagels, plain, enriched, with calcium propionate
+croissant|57|:Croissants, butter
+burger bun/bun/hamburger bun|44|:Rolls, hamburger or hotdog, plain
+milk/whole milk/full fat milk|0|Whole:Milk, whole, 3.25% milkfat, with added vitamin D;Semi-skimmed, 2%:Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D;Skimmed:Milk, nonfat, fluid, with added vitamin A and vitamin D
+semi skimmed milk/2% milk/semi-skimmed milk|0|:Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D
+1% milk/low fat milk|0|:Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D
+skimmed milk/skim milk/fat free milk|0|:Milk, nonfat, fluid, with added vitamin A and vitamin D
+almond milk|0|:Beverages, almond milk, unsweetened, shelf stable
+oat milk|0|:Oat milk, unsweetened, plain, refrigerated
+soy milk/soya milk|0|:SILK Plain, soymilk
+greek yogurt/greek yoghurt/skyr|0|Fat free:Yogurt, Greek, plain, nonfat;Low fat, 2%:Yogurt, Greek, plain, lowfat;Full fat:Yogurt, Greek, plain, whole milk
+yogurt/yoghurt/natural yogurt/natural yoghurt|0|Whole milk:Yogurt, plain, whole milk;Low fat:Yogurt, plain, low fat
+cheddar/cheddar cheese/cheese|21s|:Cheese, cheddar
+mozzarella/mozzarella cheese|0|Whole milk:Cheese, mozzarella, whole milk;Part-skim:Cheese, mozzarella, part skim milk
+feta/feta cheese|0|:Cheese, feta
+parmesan/parmesan cheese|0|:Cheese, parmesan, hard
+cottage cheese|0|Low fat, 2%:Cheese, cottage, lowfat, 2% milkfat;Full fat:Cheese, cottage, creamed, large or small curd;Low fat, 1%:Cheese, cottage, lowfat, 1% milkfat
+cream cheese|0|Full fat:Cheese, cream;Low fat:Cheese, cream, low fat
+butter|0|:Butter, salted
+cream/heavy cream/double cream/whipping cream|0|:Cream, fluid, heavy whipping
+sour cream|0|:Cream, sour, cultured
+ice cream/vanilla ice cream|0|:Ice creams, vanilla
+olive oil/oil|0|:Oil, olive, salad or cooking
+sunflower oil|0|:Oil, sunflower, linoleic, (approx. 65%)
+vegetable oil/rapeseed oil/canola oil|0|:Oil, canola
+coconut oil|0|:Oil, coconut
+ghee|0|:Butter, Clarified butter (ghee)
+mayonnaise/mayo|0|Regular:Salad dressing, mayonnaise, regular;Light:Salad dressing, mayonnaise, light
+peanut butter|0|:Peanut butter, smooth style, with salt
+almond|1.2|:Nuts, almonds
+cashew/cashew nut|1.6|:Nuts, cashew nuts, raw
+walnut|0|:Nuts, walnuts, english
+peanut|1|Roasted:Peanuts, all types, dry-roasted, with salt;Raw:Peanuts, all types, raw
+pistachio|0|:Nuts, pistachio nuts, raw
+hazelnut|0|:Nuts, hazelnuts or filberts
+chia seed/chia|0|:Seeds, chia seeds, dried
+flaxseed/linseed|0|:Seeds, flaxseed
+sunflower seed|0|:Seeds, sunflower seed kernels, dried
+pumpkin seed|0|:Seeds, pumpkin and squash seed kernels, dried
+tahini|0|:Seeds, sesame butter, tahini, from roasted and toasted kernels
+hummus/houmous|0|:Hummus, commercial
+whey/whey protein/protein powder/whey powder/protein|30|:Beverages, Protein powder whey based
+whey isolate|29|:Beverages, Whey protein powder isolate
+banana|118|:Bananas, raw
+apple|182|:Apples, raw, with skin
+orange|131|:Oranges, raw, all commercial varieties
+strawberry|12|:Strawberries, raw
+blueberry|1.4|:Blueberries, raw
+raspberry|0|:Raspberries, raw
+blackberry|0|:Blackberries, raw
+grape|4.9|:Grapes, red or green
+mango|336|:Mangos, raw
+pineapple|0|:Pineapple, raw, all varieties
+watermelon|0|:Watermelon, raw
+melon/cantaloupe|0|:Melons, cantaloupe, raw
+kiwi|69|:Kiwifruit, green, raw
+pear|178|:Pears, raw
+peach|147|:Peaches, yellow, raw
+plum|66|:Plums, raw
+cherry|0|:Cherries, sweet, raw
+date/medjool date|24|:Dates, medjool
+raisin|0|:Raisins, golden, seedless
+avocado|136|:Avocados, raw, all commercial varieties
+tomato|123|:Tomatoes, red, ripe, raw, year round average
+cucumber|301|:Cucumber, with peel, raw
+carrot|61|Raw:Carrots, raw;Boiled:Carrots, cooked, boiled, drained, without salt
+onion|110|:Onions, raw
+broccoli|0|Boiled:Broccoli, cooked, boiled, drained, without salt;Raw:Broccoli, raw
+cauliflower|0|Boiled:Cauliflower, cooked, boiled, drained, without salt;Raw:Cauliflower, raw
+spinach|0|Raw:Spinach, raw;Boiled:Spinach, cooked, boiled, drained, without salt
+green bean|0|Boiled:Beans, snap, green, cooked, boiled, drained, without salt
+pea/green pea|0|Boiled:Peas, green, cooked, boiled, drained, without salt;Raw:Peas, green, raw
+sweetcorn/corn|0|Boiled:Corn, sweet, yellow, cooked, boiled, drained, without salt
+mushroom|18|Raw:Mushrooms, white, raw;Boiled:Mushrooms, white, cooked, boiled, drained, without salt
+pepper/red pepper/bell pepper|164|Red:Peppers, sweet, red, raw;Green:Peppers, sweet, green, raw
+courgette/zucchini|0|Raw:Squash, summer, zucchini, includes skin, raw;Boiled:Squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt
+aubergine/eggplant|0|Boiled:Eggplant, cooked, boiled, drained, without salt;Raw:Eggplant, raw
+asparagus|15|Boiled:Asparagus, cooked, boiled, drained
+lettuce|0|:Lettuce, iceberg, raw
+cabbage|0|:Cabbage, raw
+lentil|0|Cooked:Lentils, mature seeds, cooked, boiled, without salt;Dry:Lentils, raw
+chickpea/garbanzo bean|0|Canned:Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids;Cooked:Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt
+black bean|0|Cooked:Beans, black, mature seeds, cooked, boiled, without salt
+kidney bean|0|Cooked:Beans, kidney, red, mature seeds, cooked, boiled, without salt;Canned:Beans, kidney, red, mature seeds, canned, drained solids
+baked bean|0|:Beans, baked, canned, plain or vegetarian
+tofu/firm tofu|0|Regular:Tofu, raw, regular, prepared with calcium sulfate;Firm:Tofu, raw, firm, prepared with calcium sulfate
+edamame|0|:Edamame, frozen, prepared
+honey|0|:Honey
+sugar/white sugar|0|:Sugars, granulated
+jam|0|:Jams and preserves
+maple syrup|0|:Syrups, maple
+dark chocolate|0|70-85%:Chocolate, dark, 70-85% cacao solids;60-69%:Chocolate, dark, 60-69% cacao solids
+chocolate/milk chocolate|0|:Candies, milk chocolate
+crisp/potato chip|0|:Snacks, potato chips, plain, salted
+popcorn|0|:Snacks, popcorn, air-popped
+rice cake|9|:Snacks, rice cakes, brown rice, plain
+granola|0|:Cereals ready-to-eat, granola, homemade
+cornflake/corn flake|0|:Cereals ready-to-eat, RALSTON Corn Flakes
+ketchup|0|:Ketchup, restaurant
+soy sauce|0|:Soy sauce made from soy and wheat (shoyu)
+orange juice|0|:Orange juice, raw
+coke/cola/coca cola|370|:Beverages, carbonated, cola, regular
+beer|356|:Alcoholic beverage, beer, regular, all
+red wine/wine|147|:Alcoholic beverage, wine, table, red
+white wine|147|:Alcoholic beverage, wine, table, white
+coffee/black coffee|240|:Beverages, coffee, brewed, prepared with tap water
+chicken breast with skin|196|Cooked:Chicken, broilers or fryers, breast, meat and skin, cooked, roasted
+chicken thigh with skin|137|Cooked:Chicken, broilers or fryers, thigh, meat and skin, cooked, roasted
+fry/french fry/chip/oven chip/potato fry|0|:Fast foods, potato, french fried in vegetable oil
+pork belly|0|Raw:Pork, fresh, belly, raw
+pork sausage/sausage|50|Cooked:Pork sausage, link/patty, cooked, pan-fried
+hot dog sausage/frankfurter|52|:Frankfurter, meat
+sea bass|101|Cooked:Fish, sea bass, mixed species, cooked, dry heat;Raw:Fish, sea bass, mixed species, raw
+trout|71|Cooked:Fish, trout, rainbow, farmed, cooked, dry heat
+lamb/lamb leg/leg of lamb|0|Cooked:Lamb, leg, shank half, separable lean only, trimmed to 1/4" fat, choice, cooked, roasted
+duck/duck breast|0|Cooked, no skin:Duck, domesticated, meat only, cooked, roasted;Cooked, with skin:Duck, domesticated, meat and skin, cooked, roasted
+beef liver/liver|81|Cooked:Beef, variety meats and by-products, liver, cooked, pan-fried
+mixed vegetable/mixed veg/vegetable/veggy|0|Boiled:Vegetables, mixed, frozen, cooked, boiled, drained, without salt
+mixed nut/nut|0|:Nuts, mixed nuts, dry roasted, with peanuts, with salt added
+shredded wheat/weetabix|24|:Cereals ready-to-eat, POST, Shredded Wheat, original big biscuit
+diet coke/coke zero/zero coke/coca cola zero/pepsi max/diet cola/diet pepsi|355|:Beverages, carbonated, low calorie, cola or pepper-type, with aspartame, contains caffeine
+flour/plain flour|0|:Wheat flour, white, all-purpose, enriched, bleached`;
+const wordStem=w=>w.length<4?w:w.replace(/oes$/,'o').replace(/ies$/,'y').replace(/([^su])s$/,'$1');
+const nameKey=s=>s.toLowerCase().replace(/[^a-z0-9%\s-]/g,' ').split(/[\s-]+/).filter(Boolean).map(wordStem).sort().join(' ');
+const COMMON=new Map(EVERYDAY.split('\n').flatMap(line=>{const [al,pc,vs]=line.split('|'), e={pc:parseFloat(pc)||0,slice:pc.endsWith('s'),vs:vs.split(';').map(v=>{const i=v.indexOf(':'); return [v.slice(0,i),v.slice(i+1)]})}; return al.split('/').map(a=>[nameKey(a),e])}));
+const ALIASES=EVERYDAY.split('\n').flatMap(l=>l.split('|')[0].split('/')).map(a=>[a.replace(/[^a-z]/g,''),COMMON.get(nameKey(a))]);
+function typoOf(q){ // "chickenbreast", "chiken breast": an everyday food one slip away (two for long names)
+  const s=q.split(' ').map(wordStem).join('').replace(/[^a-z]/g,''); if(s.length<5) return null; let best=null, bd=s.length>=9?2:1;
+  for(const [a,e] of ALIASES){
+    if(Math.abs(a.length-s.length)>bd) continue; let p=Array.from({length:a.length+1},(_,i)=>i);
+    for(let i=1;i<=s.length;i++){const c=[i]; for(let j=1;j<=a.length;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(s[i-1]===a[j-1]?0:1)); p=c}
+    if(p[a.length]<bd||(p[a.length]===bd&&!best)){best=e; bd=p[a.length]; if(!bd) break}
+  }
+  return best;
+}
+let usdaByName=null;
+function usdaNamed(n){
+  if(!usdaByName){usdaByName=new Map(); for(const f of usdaIndex){const o=usdaByName.get(f.l); if(!o||(!o.por.length&&f.por.length)) usdaByName.set(f.l,f)}}
+  const l=n.toLowerCase(); return usdaByName.get(l)||usdaIndex.filter(f=>f.l.startsWith(l)).sort((a,b)=>a.l.length-b.l.length)[0]||null;
+}
+const UNITS=[[/^(kg|kgs|kilos?|kilograms?|kilogrammes?)$/,'g',1000],[/^(g|gr|gm|gms|grams?|grammes?)$/,'g',1],[/^(oz|ounces?)$/,'g',28.35],[/^(lbs?|pounds?)$/,'g',453.6],[/^(ml|mls|millilit(er|re)s?)$/,'ml',1],[/^cl$/,'ml',10],[/^(l|lit(er|re)s?)$/,'ml',1000],
+  [/^glass(es)?$/,'ml',250],[/^cups?$/,'cup'],[/^(tbsps?|tbs|tablespoons?)$/,'tbsp'],[/^(tsps?|teaspoons?)$/,'tsp'],[/^(slices?|rashers?)$/,'slice'],[/^(pieces?|pcs?|fillets?|breasts?|thighs?|scoops?|cans?|tins?|bottles?|servings?|portions?|bowls?|plates?|handfuls?)$/,'piece']];
+const NUM_WORD={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,half:.5}, UNIT_RX='kgs?|kilos?|kilogram(?:me)?s?|gr|gms?|gram(?:me)?s?|g|oz|ounces?|lbs?|pounds?|mls?|millilit(?:er|re)s?|cl|lit(?:er|re)s?|l|glass(?:es)?|cups?|tbsps?|tbs|tablespoons?|tsps?|teaspoons?|slices?|rashers?|pieces?|pcs?|fillets?|scoops?|cans?|tins?|bottles?|servings?|portions?|bowls?|plates?|handfuls?';
+// "250 grams of chicken breast", "2 eggs", "chicken 1/2 kg", "a cup of rice" -> {name, n, kind, k, unit}
+function parseAmount(text){
+  let s=' '+String(text||'').toLowerCase().replace(/½/g,'.5').replace(/¼/g,'.25').replace(/¾/g,'.75').replace(/(\d),(\d{3})(?!\d)/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2').replace(/(\d+)\s*\/\s*(\d+)/g,(m,a,b)=>+b?String(+a/+b):m)
+    .replace(/(\d)\s+(\.\d)/g,'$1$2').replace(/^\s*(i\s+)?(just\s+)?(ate|had|have|eat|eating|drank|log|add)\s+/,'').replace(/\s+/g,' ').trim()+' ';
+  const more=s.match(/^(.*?\S)\s*(?:,|\+|&| and | with )\s*(?=(\d|a |an |one |two |three |half ).*)/); let rest='';
+  if(more&&/[a-z]{3}/.test(more[1].replace(new RegExp(`\\b(${UNIT_RX}|of)\\b`,'g'),''))){rest=s.slice(more[0].length).trim(); s=more[1]+' '}
+  let n=null, unit='', m;
+  if(m=s.match(new RegExp(`(?:^|\\s)(\\d*\\.?\\d+)\\s*x?\\s*(${UNIT_RX})(?=[\\s.,)])`))){n=+m[1]; unit=m[2]}
+  else if(m=s.match(new RegExp(`(?:^|\\s)(half an?|an?|one|two|three|four|five|six|seven|eight|nine|ten|half)\\s+(${UNIT_RX})(?=[\\s.,)])`))){n=NUM_WORD[m[1].split(' ')[0]]; unit=m[2]}
+  else if(m=s.match(/^\s*(\d*\.?\d+)\s*x?\s+(?=[a-z])/)) n=+m[1];
+  else if(m=s.match(/^\s*(half an?|an?|one|two|three|four|five|six|seven|eight|nine|ten|half)\s+/)) n=NUM_WORD[m[1].split(' ')[0]];
+  else if(m=s.match(/\sx?\s?(\d*\.?\d+)\s*$/)) n=+m[1];
+  if(m) s=s.replace(m[0],' ');
+  const name=s.replace(/[()]/g,' ').replace(/\s+/g,' ').trim().replace(/^(of|the|some|my)\s+/,'').replace(/\s+of$/,'').replace(/^[\s,.-]+|[\s,.-]+$/g,'');
+  const u=unit&&UNITS.find(([r])=>r.test(unit)); 
+  return {name,n:n>0?n:null,kind:u?u[1]:n>0?'count':'',k:u&&u[2]||1,unit,rest};
+}
+const COOKED=/^(cooked|grilled|roast|roasted|baked|boiled|steamed|poached|toasted|bbq|barbecued|pan-?fried|sauteed|air-?fried|smashed)$/, RAW=/^(raw|uncooked|dry)$/, FILLER=/^(fresh|plain|organic|skinless|boneless|lean|large|medium|small|big|whole|of|the|meat|homemade|hot|cold|some)$/;
+function perPortion(f,word){ // grams of one cup / slice / fillet from the USDA portion list
+  for(const [lab,g] of f.por||[]){const m=lab.toLowerCase().match(/^([\d.]+)\s*(.*)$/); if(m&&+m[1]>0&&new RegExp(`(^|[ ,(])${word}`).test(m[2])) return g/+m[1]} return null;
+}
+function gramsOf(o,a){ // how many grams the typed amount is; null when that can't be known
+  if(!a.n) return null; if(a.kind==='g') return a.n*a.k;
+  const cup=perPortion(o,'cup'), tb=perPortion(o,'(tbsp|tablespoon)'), ts=perPortion(o,'(tsp|teaspoon)'), fl=perPortion(o,'fl oz');
+  if(a.kind==='ml') return a.n*a.k*(fl?fl/29.57:tb?tb/14.79:1);
+  if(a.kind==='cup') return cup?a.n*cup:fl?a.n*fl*8:null;
+  if(a.kind==='tbsp') return a.n*(tb||(ts?ts*3:fl?fl/2:cup?cup/16:15));
+  if(a.kind==='tsp') return a.n*(ts||(tb?tb/3:cup?cup/48:5));
+  if(a.kind==='slice'){const w=o.slice&&o.pc||perPortion(o,'slice'); return w?a.n*w:null}
+  if(/^(bowl|plate|handful)/.test(a.unit)) return null;
+  const word=a.unit?wordStem(a.unit).replace('tin','can'):'', w=(word&&word!=='piece'&&word!=='serving'&&word!=='portion'&&perPortion(o,word))||o.pc||perPortion(o,'(medium|each|fruit|piece|fillet|large)');
+  return w?a.n*w:null;
+}
+const optFrom=(f,label,pc,slice)=>({label:label||'',name:f.n||f.name,src:f.t?(f.t===1?'usda-f':'usda-sr'):f.src,per100:f.per100||{kcal:f.k,p:f.p,c:f.c,f:f.f},por:f.por||f.portions||[],pc:pc||0,slice:!!slice});
+function optFromServing(d,src){const g=num(d.servingG)||gramsIn(d.serving); if(d.per100) return {label:'',name:d.name,src,per100:d.per100,por:[],pc:g||0}; const v={kcal:num(d.kcal),p:num(d.p),c:num(d.c),f:num(d.f)}; return g?{label:'',name:d.name,src,per100:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,x/g*100])),por:[],pc:g}:{label:'',name:d.name,src,serv:{serving:d.serving||'1 serving',...v}}}
+// -> {a, opts (first is the default; the labelled ones are versions of the same food), pick, more}
+function resolveFood(text){
+  const a=parseAmount(text), q=a.name, out={a,opts:[],pick:0,more:[]}; if(q.length<2||!usdaIndex) return out;
+  const mass=a.kind==='g'||a.kind==='ml', words=q.replace(/[^a-z0-9%\s-]/g,' ').split(/\s+/).filter(Boolean), pctW=words.find(w=>/^\d+(\.\d+)?%$/.test(w));
+  const exact=list=>list.find(f=>key(f.name)===q||key(f.name)===key(text)||nameKey(f.name)===nameKey(q));
+  const own=exact(S.foods), ownO=own&&optFromServing(own,own.recipe?'recipe':'mine');
+  if(ownO&&!(mass&&ownO.serv)) out.opts=[ownO];
+  if(!out.opts.length){
+    const bare=words.filter(w=>!COOKED.test(w)&&!RAW.test(w)&&w!=='fried'&&!/%$/.test(w)&&w!=='fat'), core=bare.filter(w=>!FILLER.test(w));
+    const e=COMMON.get(nameKey(q))||COMMON.get(nameKey(bare.join(' ')))||COMMON.get(nameKey(core.join(' ')));
+    const state=words.find(w=>COOKED.test(w)||RAW.test(w)||w==='fried');
+    if(e){
+      const opts=e.vs.map(([l,n])=>{const f=usdaNamed(n); return f&&optFrom(f,l,e.pc,e.slice)}).filter(Boolean); let i=0, known=true;
+      const find=re=>opts.findIndex(o=>re.test(o.label));
+      if(state&&!COMMON.has(nameKey(q))){
+        i=find(new RegExp(`^${state}`,'i')); if(i<0) i=RAW.test(state)?find(/^(raw|dry)/i):state==='fried'?-1:find(/^(cooked|boiled|baked)/i);
+        if(i<0){known=opts.length===1&&!opts[0].label&&RAW.test(state); i=0}
+      }
+      if(pctW){const v=parseFloat(pctW), want=v>=70&&/lean/.test(q)?100-v:v, st=opts[i]&&opts[i].label.split(',')[0], j=opts.findIndex(o=>o.label.includes(`${want}%`)&&(!state||o.label.startsWith(st))); if(j>=0) i=j}
+      if(known){out.opts=opts; out.pick=i; out.common=opts.length>0}
+    }
+    if(!out.opts.length){const d=exact(DISHES), o=d&&optFromServing(d,'local'); if(o&&!(mass&&o.serv)) out.opts=[o]}
+    if(!out.opts.length||out.opts.length===1){
+      const good=(list,ws)=>list.filter(r=>ws.every(w=>(US_WORDS[w]||w).split(' ').every(x=>new RegExp(`(^|[^a-z])${wordStem(x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}`).test(r.name.toLowerCase()))));
+      let hits=q.length>2?good(searchIndex(q,60),words):[]; if(!hits.length&&core.length&&core.length<words.length) hits=good(searchIndex(core.join(' '),60),core);
+      // meat and fish outside the everyday list: offer cooked and raw instead of quietly picking one
+      let pair=null;
+      if(!state&&hits.length&&/Poultry|Beef|Pork|Lamb|Finfish|Shellfish/.test(hits[0].brand)){
+        const c=hits.find(h=>/, (cooked|roasted|broiled|grilled)/i.test(h.name)&&h.brand===hits[0].brand), w=hits.find(h=>/, raw/i.test(h.name)&&h.brand===hits[0].brand);
+        if(c&&w) pair=[optFrom({...c,por:c.portions},'Cooked'),optFrom({...w,por:w.portions},'Raw')];
+      }
+      hits=hits.slice(0,8).map(h=>optFrom({...h,por:h.portions}));
+      if(!out.opts.length&&pair){out.opts=pair; out.more=hits.filter(h=>!pair.some(p=>p.name===h.name)).slice(0,6)}
+      else if(!out.opts.length){
+        const ds=DISHES.filter(d=>{const dn=nameKey(d.name).split(' '); return core.length&&core.every(w=>dn.includes(wordStem(w)))}).map(d=>optFromServing(d,'local')).filter(o=>!(mass&&o.serv));
+        const first=ds.findIndex(o=>key(o.name).startsWith(q)); if(first>=0) ds.unshift(...ds.splice(first,1));
+        const all=first>=0||!hits.length?[...ds.slice(0,2),...hits,...ds.slice(2)]:[...hits,...ds]; out.opts=all.slice(0,1); out.more=all.slice(1,7);
+      } else out.more=hits.filter(h=>h.name!==out.opts[0].name).slice(0,6);
+    } else out.more=[];
+  }
+  if(!out.opts.length){
+    const e=typoOf(q)||typoOf(words.filter(w=>!COOKED.test(w)&&!RAW.test(w)&&!FILLER.test(w)).join(' '));
+    if(e){out.opts=e.vs.map(([l,n])=>{const f=usdaNamed(n); return f&&optFrom(f,l,e.pc,e.slice)}).filter(Boolean); if(words.some(w=>RAW.test(w))) out.pick=Math.max(0,out.opts.findIndex(o=>/^(raw|dry)/i.test(o.label)))}
+  }
+  if(!out.opts.length){ // a dish that is only known per plate: better than nothing, and the note says so
+    const core=words.filter(w=>!FILLER.test(w)).map(wordStem), d=exact(DISHES)||(core.length&&DISHES.find(d=>{const dn=nameKey(d.name).split(' '); return core.every(w=>dn.includes(w))})); if(d) out.opts=[optFromServing(d,'local')];
+  }
+  if(!out.more.length&&out.opts.length) out.more=searchIndex(q,8).map(h=>optFrom({...h,por:h.portions})).filter(h=>!out.opts.some(o=>o.name===h.name)).slice(0,6);
+  return out;
+}
+
+/* the manual form's live match */
+S.auto=null; S.autoOff=false; S.autoG=null; let autoT=0;
+function autoOn(){return !!(S.auto&&S.auto.opts.length&&!S.autoOff&&!S.editingFood)}
+function autoOpt(){return S.auto.opts[S.auto.pick]}
+function autoTitle(){ // what gets saved: "Chicken breast, cooked"
+  const n=S.auto.a.name, o=autoOpt(), l=o.label.toLowerCase(), t=n.charAt(0).toUpperCase()+n.slice(1);
+  return (l&&!l.split(/[\s,]+/).every(w=>n.includes(w))&&!(S.auto.a.name.split(' ').some(w=>COOKED.test(w)||RAW.test(w)))?`${t}, ${l}`:t).slice(0,80);
+}
+function queueAuto(ms=160){clearTimeout(autoT); autoT=setTimeout(runAuto,ms)}
+function runAuto(){
+  clearTimeout(autoT); autoT=0;
+  if(S.autoOff&&!S.editingFood&&!fEls.fName.value.trim()){S.autoOff=false; fEls.fKcal.value=fEls.fP.value=fEls.fC.value=fEls.fF.value=''; autoKcal(); renderFormTotal()} // cleared the name: start over
+  if(S.editingFood||S.autoOff) return renderAuto();
+  const text=fEls.fName.value; if(parseAmount(text).name.length<2){clearAutoNumbers(); S.auto=null; S.autoG=null; return renderAuto()}
+  if(!usdaIndex){S.auto={loading:true,opts:[]}; renderAuto(); loadIndex().then(runAuto,()=>{S.auto=null;renderAuto()}); return}
+  const r=resolveFood(text); if(!r.opts.length) clearAutoNumbers(); S.auto=r; if(r.opts.length) return applyAuto();
+  if(r.a.kind==='g'||r.a.kind==='ml'){setBasis('100g'); fEls.fQty.value=r1(r.a.n*r.a.k)} // unknown food: keep the amount, ask for the label numbers
+  renderFormTotal(); renderAuto();
+}
+function clearAutoNumbers(){if(S.auto&&S.auto.opts.length){fEls.fKcal.value=fEls.fP.value=fEls.fC.value=fEls.fF.value='';autoKcal()}}
+function applyAuto(){
+  const o=autoOpt(), a=S.auto.a; S.auto.note='';
+  if(o.serv){if(a.kind==='g'||a.kind==='ml') S.auto.note=`I only know this per ${o.serv.serving}, not by weight. Set how many you had.`; fillFormFrom({...o.serv,qty:a.n&&a.kind!=='g'&&a.kind!=='ml'?a.n:1})}
+  else{
+    const g=gramsOf(o,a); if(g) S.autoG=g; else if(a.n){S.autoG=null; S.auto.note=`I don't know what ${r1(a.n)} ${a.unit||'of these'} weighs, so this is for 100 g. Set the grams.`}
+    const def=!a.n&&!String(o.src).startsWith('usda')&&o.pc||100;
+    fillFormFrom({per100:o.per100,grams:S.autoG||def}); fEls.fQty.value=r1(S.autoG||def); renderFormTotal();
+    if(!a.n&&!S.autoG) S.auto.note=!String(o.src).startsWith('usda')&&o.pc?`No amount yet, so this is one serving (${fmt(def)} g).`:'No amount yet, so this is for 100 g.';
+  }
+  renderAuto();
+}
+function renderAuto(){
+  const el=$('autoBox'), on=autoOn(), s=S.auto; $('foodForm').classList.toggle('auto',on);
+  if(S.editingFood||S.autoOff||!s){el.hidden=true;return}
+  el.hidden=false;
+  if(s.loading){el.innerHTML='<p class="hint"><span class="pulse"></span>Loading the food data…</p>';return}
+  if(!on){el.innerHTML=`<p class="hint">“${esc(s.a.name)}” isn't in the food data. Fill in the numbers from the label below, or look for the brand.</p><button type="button" class="link" data-auto-brand>Search brands</button>`;return}
+  const o=autoOpt(), en=formEntry()||{}, q=en.qty||1, t=(l,c,v)=>`<div><b class="${c}">${fmt(num(v)*q)}<small> g</small></b><span>${l}</span></div>`;
+  el.innerHTML=`${s.opts.length>1?`<div class="auto-opts" role="group" aria-label="Which kind">${s.opts.map((x,i)=>`<button type="button" class="chip-btn" data-auto-pick="${i}" aria-pressed="${i===s.pick}">${esc(x.label)}</button>`).join('')}</div>`:''}
+    <div class="auto-tot"><div class="k"><b>${fmt(num(en.kcal)*q)}</b><span>kcal for ${en.grams?`${fmt(en.grams)} g`:`${r1(q)} × ${esc(en.serving||'serving')}`}</span></div>${t('Protein','mp',en.p)}${t('Carbs','mc',en.c)}${t('Fat','mf',en.f)}</div>
+    ${s.note?`<p class="auto-note">${esc(s.note)}</p>`:''}
+    <p class="hint"><span class="src-tag">${o.src==='local'?'Typical':srcLabel(o.src)}</span>${esc(o.name)}${o.per100?`. Per 100 g: ${fmt(o.per100.kcal)} kcal`:''}</p>
+    ${s.a.rest?`<p class="auto-note">One food at a time here. Add “${esc(s.a.rest)}” next.</p>`:''}
+    <div class="auto-links">${s.more.length?`<button type="button" class="link" data-auto-more aria-expanded="${!!s.open}">${s.open?'Hide other matches':'Not this one?'}</button>`:''}<button type="button" class="link" data-auto-own>Type my own numbers</button></div>
+    ${s.open?`<div class="results">${s.more.map((x,i)=>`<button type="button" class="res-item" data-auto-alt="${i}"><b>${esc(x.name)}</b><span class="sub"><span class="src-tag">${x.src==='local'?'Typical':srcLabel(x.src)}</span>${x.per100?`P ${r1(x.per100.p)} · C ${r1(x.per100.c)} · F ${r1(x.per100.f)}`:esc(x.serv.serving)}</span><span class="kc">${fmt(x.per100?x.per100.kcal:x.serv.kcal)}<small>${x.per100?'kcal / 100 g':'kcal / serving'}</small></span></button>`).join('')}</div>`:''}`;
+}
+$('autoBox').addEventListener('click',e=>{
+  const s=S.auto, p=e.target.closest('[data-auto-pick]'), alt=e.target.closest('[data-auto-alt]'); if(!s) return;
+  if(p){s.pick=+p.dataset.autoPick; return applyAuto()}
+  if(alt){const o=s.more[+alt.dataset.autoAlt]; s.more=[...s.opts,...s.more.filter(x=>x!==o)].map(x=>({...x,label:''})); s.opts=[{...o,label:''}]; s.pick=0; s.open=false; return applyAuto()}
+  if(e.target.closest('[data-auto-more]')){s.open=!s.open; return renderAuto()}
+  if(e.target.closest('[data-auto-own]')){fEls.fName.value=autoTitle(); S.autoOff=true; renderAuto(); renderFormTotal(); return fEls.fKcal.focus({preventScroll:true})}
+  if(e.target.closest('[data-auto-brand]')){const q=s.a.name; S.snap={status:'search',q,results:null}; showManual(false); $('snapCard').scrollIntoView({behavior:'smooth',block:'start'}); return runSearch(q)}
+});
+// once you leave the field the amount moves to its own box, where it can be adjusted
+fEls.fName.addEventListener('change',()=>{if(autoT) runAuto(); if(S.auto&&S.auto.a&&S.auto.a.name&&!S.autoOff&&!S.editingFood&&S.auto.a.n&&!S.auto.a.rest) fEls.fName.value=S.auto.a.name.charAt(0).toUpperCase()+S.auto.a.name.slice(1)});
+fEls.fQty.addEventListener('input',()=>{if(autoOn()&&S.basis==='100g'){S.autoG=num(fEls.fQty.value)||null; S.auto.note=''; S.auto.a={...S.auto.a,n:null,kind:''}} if(autoOn()) renderAuto()});
+['fKcal','fP','fC','fF'].forEach(id=>fEls[id].addEventListener('input',()=>{if(S.auto&&S.auto.a&&!S.auto.opts.length) return; S.autoOff=true; renderAuto()})); // your own numbers are never overwritten
 
 /* ---------- big effects: one full-screen canvas for confetti, so hundreds of pieces cost one layer ---------- */
 const FX_COLORS=['#7392FF','#FF8B4D','#FFCF3A','#A98EFF','#5CCB8A','#FF6A4D'], FX_GOLD=['#FFCF3A','#FFE27A','#FFF7C2','#E09A00','#FFFFFF'];
