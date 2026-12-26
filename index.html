@@ -26,7 +26,7 @@
   --good:#1D7F46; --good-soft:#DCF1E4; --warn:#A65800; --warn-soft:#FAEAD5; --bad:#BD3328;
   --toast-act:#B9C8FF;
   --accent-deep:#1A3BB0; --good-deep:#125C32; --win-bg:#E9F6EE; --tabbar:#FFFFFF;
-  --body-base:#DCE2E9; --body-mu:#C3CCD6; --hit:#E0452B; --hit-soft:#F4B5A6; --hit-ink:#FFFFFF; --good-ink:#FFFFFF;
+  --body-base:#DCE2E9; --body-mu:#C3CCD6; --hit:#E0452B; --hit-soft:#F4B5A6; --hit-ink:#FFFFFF; --good-ink:#FFFFFF; --bad-soft:#FBE3E0; --bad-ink:#FFFFFF;
   --carbs-soft:#F6ECCD; --fat-soft:#ECE5FB;
   --display:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -39,7 +39,7 @@
     --bg:#0E1318; --surface:#161D25; --surface-2:#1D2630; --ink:#E5EAF0; --muted:#8E9BA8; --line:#28323D;
     --accent:#7392FF; --accent-ink:#0B1020; --accent-soft:#1F2A4A;
     --protein:#FF8B4D; --protein-soft:#3A2418; --carbs:#E8BC4A; --fat:#A98EFF;
-    --body-base:#28323D; --body-mu:#3B4855; --hit:#FF6A4D; --hit-soft:#8A4437; --hit-ink:#2A0A03; --good-ink:#06230F;
+    --body-base:#28323D; --body-mu:#3B4855; --hit:#FF6A4D; --hit-soft:#8A4437; --hit-ink:#2A0A03; --good-ink:#06230F; --bad-soft:#3B1B18; --bad-ink:#2A0603;
     --good:#5CCB8A; --good-soft:#163222; --warn:#F0A54A; --warn-soft:#33240F; --bad:#FF7A6E; --toast-act:#2A55E5; --accent-deep:#4560CC; --good-deep:#2E8A55; --win-bg:#10241A; --tabbar:#161D25; --carbs-soft:#33290F; --fat-soft:#251E3D;
     color-scheme:dark;
   }
@@ -403,9 +403,6 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 .win{display:grid;gap:14px;justify-items:center;text-align:center;padding-top:6px}
 .win-badge{position:relative;width:86px;height:86px;border-radius:50%;background:var(--good);display:grid;place-items:center;box-shadow:0 5px 0 var(--good-deep);animation:pop .55s cubic-bezier(.3,1.6,.5,1) both}
 .win-badge svg{width:46px;height:46px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;animation:pop .45s .22s cubic-bezier(.3,1.8,.5,1) both}
-.burst{position:absolute;inset:0;pointer-events:none}
-.burst i{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:2px;background:var(--c);opacity:0;will-change:transform,opacity;animation:fly .9s .18s cubic-bezier(.15,.8,.3,1) both}
-.burst i:nth-child(3n){border-radius:50%;width:7px;height:7px}
 /* entrances start visible and only move, so nothing can get stuck hidden if animations are paused */
 @keyframes pop{0%{transform:scale(.55)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 @keyframes fly{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}75%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1);opacity:0}}
@@ -657,7 +654,7 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 .fin-card .hint{text-align:center}
 .fin-row{display:flex;align-items:center;gap:12px}
 .fin-row b{display:block}.fin-row small{font-size:13px;color:var(--muted)}
-#wkDone{z-index:36;background:var(--bg)}
+#wkDone{z-index:36;overflow-x:hidden;background:var(--bg)}
 #musSheet{z-index:41}
 .wk-hero{display:grid;justify-items:center;gap:14px;padding:18px 0 4px;text-align:center;overflow:visible}
 .wk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
@@ -771,6 +768,108 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 .streak{font-size:15px}
 .tabs button{font-weight:700}
 
+/* Big effects, limit warning, profile photo */
+.fx{position:fixed;inset:0;width:100%;height:100%;z-index:70;pointer-events:none}
+.rays{position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(var(--ray,rgba(92,203,138,.34)) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);will-change:transform;animation:pwSpin 16s linear infinite}
+.win-badge>svg,.win-badge>.shock{position:relative}
+.shock{position:absolute!important;inset:0;border-radius:50%;border:4px solid var(--good);opacity:0;will-change:transform,opacity;animation:shock .8s .16s cubic-bezier(.1,.7,.3,1) both}
+@keyframes shock{0%{transform:scale(.8);opacity:.9}100%{transform:scale(3.4);opacity:0}}
+@keyframes slam{0%{transform:scale(2.6) rotate(-9deg)}45%{transform:scale(.9) rotate(2deg)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes quake{0%,100%{transform:none}15%{transform:translate3d(-7px,4px,0)}30%{transform:translate3d(7px,-4px,0)}50%{transform:translate3d(-4px,2px,0)}70%{transform:translate3d(3px,-2px,0)}}
+.win-badge{animation:slam .5s cubic-bezier(.3,0,.3,1) both}
+.win-title{position:relative;animation:slam .5s .12s cubic-bezier(.3,0,.3,1) both}
+.win,.wk-hero{animation:quake .4s .24s linear}
+.sheet.win-sheet{overflow-x:hidden}
+.win-badge.over{background:var(--bad);box-shadow:0 5px 0 #7E1D14}
+.win-over .win-title{color:var(--bad)}
+.sheet.win-sheet.lost{background:var(--bad-soft)}
+.lost .btn.good{background:var(--bad);border-color:var(--bad);color:var(--bad-ink);box-shadow:0 4px 0 #7E1D14}
+.lost .milestone.warn{background:var(--surface);color:var(--bad)}
+.milestone{max-width:100%;border-radius:18px}
+.wk-hero{position:relative}
+.body-map.light .mu.main,.body-map.light .mu.assist{animation:muOn .5s calc(.5s + var(--n,0)*.09s) cubic-bezier(.2,.8,.3,1) both}
+@keyframes muOn{0%{fill:var(--body-mu)}45%{fill:#FFF3D0}}
+.limit{display:grid;gap:4px;border-radius:14px;padding:13px 14px;background:var(--warn-soft);color:var(--ink)}
+.limit b{font:800 17px var(--display);color:var(--warn)}
+.limit p{margin:0;font-size:15px}
+.limit.bad{background:var(--bad-soft);animation:quake .4s .25s linear}.limit.bad b{color:var(--bad)}
+.limit .next{font-weight:700}
+.btn.stop{background:var(--bad);border-color:var(--bad);color:var(--bad-ink)}
+.carry{border-radius:12px;padding:10px 12px;background:var(--bad-soft);font-size:14px}
+.carry b{color:var(--bad)}
+.trainline .push{color:var(--bad);font-weight:600}
+.prof-av{position:relative;border:0;padding:0;width:64px;height:64px;cursor:pointer;background:none;border-radius:50%}
+.prof-av img,.av-ph{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--accent-soft)}
+.av-ph{padding:16px}
+.av-edit{position:absolute;right:-3px;bottom:-3px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);border:3px solid var(--surface);display:grid;place-items:center}
+.av-edit .ico{width:12px;height:12px}
+.prof-av.pop-in{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.av-big{width:150px;height:150px;border-radius:50%;object-fit:cover;justify-self:center}
+.rep-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rep-btns .btn{height:48px;border-radius:12px}
+
+/* Weekly and monthly report */
+.report{--surface:#1B222B;--surface-2:#262F3A;--ink:#F3F6FA;--muted:#A9B4C0;--line:#33404D;--bad:#FF7A6E;--good:#5CCB8A;--body-base:#2C3743;--body-mu:#435261;--hit:#FF6A4D;--hit-soft:#8A4437;
+  position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;color:var(--ink);color-scheme:dark;background:linear-gradient(180deg,var(--rp,#1C2A55),#0C1015 62%);
+  padding:env(safe-area-inset-top,0px) max(20px,calc((100% - 560px)/2)) env(safe-area-inset-bottom,0px)}
+.report.good{--rp:#125234}.report.bad{--rp:#6B1A14}
+.rp-top{display:flex;align-items:center;gap:14px;padding:12px 0}
+.rp-steps{flex:1;display:flex;gap:5px}
+.rp-steps i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}.rp-steps i.on{background:#fff}
+.rp-top .icon{color:#fff;background:rgba(255,255,255,.14);border-radius:50%}.rp-top .icon .ico{width:18px;height:18px}
+.rp-page{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:12px;padding:8px 0 16px;scrollbar-width:none}
+.rp-page>*{flex:none}
+.rp-page.p2,.rp-page.p3,.rp-page.p4{animation:rpIn .4s cubic-bezier(.22,.8,.2,1)}
+@keyframes rpIn{from{transform:translate3d(36px,0,0);opacity:.2}to{transform:none;opacity:1}}
+.rp-mid{margin:auto 0;display:grid;justify-items:center;text-align:center;gap:14px;width:100%}
+.rp-page h2{font:900 34px/1.08 var(--display);letter-spacing:-.02em;margin:0}
+.rp-mid h2{font-size:42px}
+.rp-over{margin:0;font-weight:700;font-size:15px;color:var(--muted)}
+.rp-sub{margin:0;color:var(--muted);font-size:16px}
+.rp-mid .rp-sub{max-width:32ch}
+.rp-face{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);overflow:hidden}
+.rp-face img{width:100%;height:100%;object-fit:cover}.rp-face .ico{width:54px;height:54px}
+.rp-grade{position:relative;width:180px;height:180px;display:grid;place-items:center;--ray:rgba(255,226,122,.35)}
+.rp-grade b{position:relative;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font:900 96px/1 var(--display);background:#FFCF3A;color:#4A2E00;box-shadow:0 7px 0 #B07A00}
+.report.mid .rp-grade b{background:#7392FF;color:#0B1020;box-shadow:0 7px 0 #4560CC}
+.report.bad .rp-grade b{background:#E5483A;color:#fff;box-shadow:0 7px 0 #8E1F15}
+.rp-shock{position:absolute;inset:15px;border-radius:50%;border:4px solid currentColor;opacity:0}
+.rp-crack{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);fill:none;stroke:#0C1015;stroke-width:5;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.report.mid .rp-crack{display:none}
+.report.fresh .rp-grade b{animation:rpSlam .62s cubic-bezier(.5,0,.3,1) both}
+@keyframes rpSlam{0%{transform:scale(5) rotate(-16deg);opacity:0}48%{transform:scale(.88) rotate(2deg);opacity:1}70%{transform:scale(1.07)}100%{transform:scale(1)}}
+.report.fresh .rp-shock{animation:shock .9s .3s cubic-bezier(.1,.7,.3,1) both}.report.fresh .rp-shock.two{animation-delay:.45s}
+.report.fresh .rp-page{animation:quake .5s .3s linear}
+.report.fresh .rp-crack{animation:fadeIn .12s .32s both}
+.rp-rows{width:100%;display:grid;gap:8px;margin-top:6px}
+.rp-rows>div{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;text-align:left;background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;font-size:16px}
+.rp-rows .ico{width:22px;height:22px}.rp-rows b{font:800 19px var(--display);font-variant-numeric:tabular-nums}
+.rp-rows .ok b,.rp-rows .ok .ico{color:var(--good)}.rp-rows .bad b,.rp-rows .bad .ico{color:var(--bad)}
+.rp-chart{position:relative;display:flex;gap:8px;height:168px}
+.rp-chart.month{gap:3px}
+.rp-chart>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.rp-chart span{flex:1;display:flex;align-items:flex-end}
+.rp-chart span i{width:100%;border-radius:6px 6px 2px 2px;transform-origin:50% 100%;animation:grow .55s calc(.12s + var(--i)*.03s) cubic-bezier(.2,1.2,.4,1) both}
+.rp-chart.month span i{border-radius:3px 3px 1px 1px}
+@keyframes grow{from{transform:scaleY(.05)}to{transform:none}}
+.rp-chart small{height:20px;padding-top:4px;text-align:center;font-size:12px;line-height:16px;color:var(--muted);white-space:nowrap}
+.rp-chart em{position:absolute;left:0;right:0;border-top:2px dashed rgba(255,255,255,.6);z-index:1}
+.report .on{--c:#5CCB8A}.report .over{--c:#FF7A6E}.report .under{--c:#E8BC4A}.report .none{--c:#3A4652}
+.rp-chart span i,.rp-key i{background:var(--c)}
+.rp-key{display:flex;gap:16px;font-size:13px;color:var(--muted)}.rp-key span{display:inline-flex;align-items:center;gap:6px}.rp-key i{width:11px;height:11px;border-radius:4px}
+.rp-lines{display:grid;gap:10px}
+.rp-lines>div{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start}
+.rp-lines span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#0C1015;background:var(--good)}.rp-lines .bad span{background:var(--bad)}
+.rp-lines .ico{width:14px;height:14px;stroke-width:3.4}.rp-lines p{margin:0;font-size:16px;line-height:1.4;padding-top:2px}
+.report .fig svg{max-width:112px}.report .mu{cursor:default}
+.rp-orders{display:grid;gap:10px;margin-top:8px}
+.rp-orders>div{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:rgba(255,255,255,.08);border-radius:16px;padding:16px;animation:slam .45s calc(.1s + var(--i)*.12s) cubic-bezier(.3,0,.3,1) both}
+.rp-orders b{font:900 30px/1 var(--display)}.rp-orders p{margin:0;font-size:17px;font-weight:600;line-height:1.35}
+.rp-foot{display:flex;gap:10px;padding:10px 0 16px}
+.rp-foot .btn{height:54px;border-radius:14px;font-size:17px;font-weight:800;background:rgba(255,255,255,.14);border-color:transparent;color:#fff}
+.rp-foot .rp-next{flex:1;background:#fff;color:#0C1015;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.rays,.shock,.rp-shock{display:none}}
+
 @media (max-width:600px){
   .g-food{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.75fr)}
   .g-food .f-name{grid-column:1 / -1;order:-1}
@@ -786,7 +885,7 @@ input[type="number"]{font-variant-numeric:tabular-nums}
   .cardio label.note{grid-column:1 / -1}
   .dayrow{grid-template-columns:84px minmax(0,1fr) auto}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.burst{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -845,7 +944,7 @@ input[type="number"]{font-variant-numeric:tabular-nums}
   <!-- GOALS -->
   <section id="panel-goals" class="panel" role="tabpanel" hidden>
     <div class="card prof-card" id="profileCard">
-      <div class="prof-top"><span class="prof-av" data-icon="user"></span><div class="prof-name"><b>Your profile</b><span id="profileGoal"></span></div><button type="button" class="btn sm" id="profileEdit">Update</button></div>
+      <div class="prof-top"><button type="button" class="prof-av" id="avatarBtn"></button><input type="file" id="avatarFile" accept="image/*" hidden><div class="prof-name"><b>Your profile</b><span id="profileGoal"></span></div><button type="button" class="btn sm" id="profileEdit">Update</button></div>
       <div id="profileSum" class="prof-stats"></div>
     </div>
 
@@ -859,6 +958,7 @@ input[type="number"]{font-variant-numeric:tabular-nums}
           <label for="gPmax">Protein max (g)<input id="gPmax" type="number" inputmode="numeric" min="0"></label>
           <label for="gC">Carbs (g)<input id="gC" type="number" inputmode="numeric" min="0" placeholder="no goal"></label>
           <label for="gF">Fat (g)<input id="gF" type="number" inputmode="numeric" min="0" placeholder="no goal"></label>
+          <label for="gTrain">Training days a week<input id="gTrain" type="number" inputmode="numeric" min="1" max="7"></label>
           <label for="gUnit">Weight unit<select id="gUnit"><option value="kg">kg</option><option value="lb">lb</option></select></label>
         </div>
         <p class="hint">Carbs and fat are optional. Leave them empty to just track them.</p>
@@ -1034,6 +1134,8 @@ input[type="number"]{font-variant-numeric:tabular-nums}
   <div class="adder-inner" id="wkBody"></div>
 </div>
 <div id="musSheet" class="sheet-back" hidden><div class="sheet" id="musBox" role="dialog" aria-modal="true" aria-labelledby="musTitle"></div></div>
+<div id="report" class="report" role="dialog" aria-modal="true" aria-labelledby="repTitle" hidden></div>
+<div id="avSheet" class="sheet-back" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="avTitle"><h2 id="avTitle">Profile photo</h2><img class="av-big" id="avPreview" alt="Your current photo"><button type="button" class="btn primary" data-av-pick>Choose a new photo</button><button type="button" class="btn danger" data-av-del>Remove photo</button><button type="button" class="btn" data-av-close>Cancel</button></div></div>
 <button type="button" class="fab" id="fab" aria-label="Log food"><i data-icon="plus"></i></button>
 <div id="power" class="power" role="dialog" aria-modal="true" aria-labelledby="pwTitle" hidden></div>
 <div id="cal" class="sheet-back" hidden><div class="sheet cal" id="calBox" role="dialog" aria-modal="true" aria-labelledby="calTitle"></div></div>
@@ -1061,7 +1163,7 @@ const MEAL_ICONS = {breakfast:['sun','carbs'],lunch:['bowl','good'],dinner:['moo
 const $ = id => document.getElementById(id);
 const nf = new Intl.NumberFormat();
 
-const S = {goals:{...DEFAULT_GOALS}, profile:null, ob:null, foods:[], routines:[], meals:[], days:{}, date:today(), quickTab:'recent', savingMeal:null, tab:'food', exKind:'strength', editingFood:null, progEx:null, goalsDirty:false, pendingImport:null, exMus:{}, bodyPick:null};
+const S = {goals:{...DEFAULT_GOALS}, profile:null, ob:null, foods:[], routines:[], meals:[], days:{}, date:today(), quickTab:'recent', savingMeal:null, tab:'food', exKind:'strength', editingFood:null, progEx:null, goalsDirty:false, pendingImport:null, exMus:{}, bodyPick:null, avatar:null};
 try{ const t = localStorage.getItem('fuel-iron.tab'); if(['food','train','progress','goals'].includes(t)) S.tab = t; }catch(e){}
 
 /* ---------- helpers ---------- */
@@ -1155,6 +1257,7 @@ function validItems(a){return Array.isArray(a)?a.filter(x=>x&&typeof x==='object
 function apply(d){
   S.goals={...DEFAULT_GOALS,...(d.goals&&typeof d.goals==='object'?d.goals:{})};
   S.profile=d.profile&&typeof d.profile==='object'?d.profile:null;
+  S.avatar=typeof d.avatar==='string'&&AVATAR_RE.test(d.avatar)?d.avatar:null;
   S.foods=validItems(d.foods);
   S.routines=validItems(d.routines);
   S.meals=validItems(d.meals).filter(m=>Array.isArray(m.items));
@@ -1165,7 +1268,7 @@ function apply(d){
     if(/^\d{4}-\d{2}-\d{2}$/.test(k)){const c=cleanDay(k,v); if(c.foods.length||c.workouts.length) S.days[k]=c}
   }
 }
-function snapshot(){return {app:'fuel-iron', v:1, savedAt:new Date().toISOString(), goals:S.goals, profile:S.profile, foods:S.foods, routines:S.routines, meals:S.meals, exMus:S.exMus, days:S.days}}
+function snapshot(){return {app:'fuel-iron', v:1, savedAt:new Date().toISOString(), goals:S.goals, profile:S.profile, avatar:S.avatar, foods:S.foods, routines:S.routines, meals:S.meals, exMus:S.exMus, days:S.days}}
 let loadError=false;
 function load(){
   try{ const raw=localStorage.getItem(KEY); if(raw){ apply(JSON.parse(raw)); return true } }catch(e){
@@ -1220,7 +1323,8 @@ function notice(text){const n=$('notice');if(text){n.textContent=text;n.hidden=f
 let sheetResolve=null;
 function confirmAdd(items,{date=S.date,title='Add to your log?',yes='Yes, add it',replacing=null}={}){
   if(sheetResolve) closeSheet(false);
-  clearTimeout(winTimer); winAfter=null; $('sheetBox').classList.remove('win-sheet');
+  fxStop();
+  clearTimeout(winTimer); winAfter=null; $('sheetBox').classList.remove('win-sheet','lost');
   return new Promise(res=>{
     sheetResolve=res;
     const before=foodTotals(getDay(date).foods), add=foodTotals(items), rem=replacing?foodTotals([replacing]):{kcal:0,p:0,c:0,f:0};
@@ -1228,15 +1332,18 @@ function confirmAdd(items,{date=S.date,title='Add to your log?',yes='Yes, add it
     const when=date===today()?'today':fmtDate(date,{weekday:'long',day:'numeric',month:'short'});
     const meals=mealsLabel(items);
     const warns=accuracyChecks(items);
+    const lw=limitWarning(before.kcal,after.kcal,date);
     $('sheetBox').innerHTML=`<h2 id="sheetTitle">${esc(title)}</h2>
       <p class="hint">Check the amounts before saving. ${items.length>1?'These go':'This goes'} into <b>${esc(meals)}</b>, ${esc(when)}.</p>
+      ${lw?`<div class="limit${lw.bad?' bad':''}" role="alert"><b>${esc(lw.title)}</b><p>${esc(lw.text)}</p>${lw.next?`<p class="next">${esc(lw.next)}</p>`:''}</div>`:''}
       <div>${items.map(i=>{const q=num(i.qty);return `<div class="sheet-item"><b>${esc(i.name)}</b><span class="kc">${fmt(num(i.kcal)*q)}<small> kcal</small></span>
         <span class="fmeta">${q!==1?`${r1(q)} × `:''}${esc(i.serving||'1 serving')} · <span class="mp">P</span> ${fmt(num(i.p)*q)} g · <span class="mc">C</span> ${fmt(num(i.c)*q)} g · <span class="mf">F</span> ${fmt(num(i.f)*q)} g</span></div>`}).join('')}</div>
       ${items.length>1?`<div class="sheet-sum"><span>Together</span><b>${fmt(add.kcal)} kcal · ${fmt(add.p)} g protein</b></div>`:''}
       <div class="sheet-sum${goal&&after.kcal>goal?' over':''}"><span>Your day after this</span><b>${fmt(after.kcal)}${goal?` / ${fmt(goal)}`:''} kcal · ${fmt(after.p)} g protein</b></div>
       ${warns.length?`<div class="warn-list">${warns.map(w=>`<p class="ob-note${w.soft?'':' warn'}">${esc(w.text)}</p>`).join('')}</div>`:''}
-      <div class="sheet-actions"><button type="button" class="btn" data-sheet="no">Go back</button><button type="button" class="btn primary" data-sheet="yes">${esc(yes)}</button></div>`;
+      <div class="sheet-actions"><button type="button" class="btn" data-sheet="no">Go back</button><button type="button" class="btn ${lw&&lw.bad?'stop':'primary'}" data-sheet="yes">${esc(lw&&lw.bad&&!replacing?lw.yes:yes)}</button></div>`;
     $('sheet').hidden=false; syncScrollLock();
+    if(lw&&lw.bad) haptic('warn');
     setTimeout(()=>{const b=$('sheetBox').querySelector('[data-sheet="yes"]'); if(b) b.focus()},60);
   });
 }
@@ -1358,18 +1465,16 @@ function celebrate({items,before,after,date,streakBefore}){
   if(pMin&&before.p<pMin&&after.p>=pMin) ms.push({text:'Protein target reached for today',key:'protein'});
   if(g&&before.kcal<g*0.9&&after.kcal>=g*0.9&&after.kcal<=g*1.05) ms.push({text:'Right on your calorie target'});
   if(isToday&&streak>streakBefore&&streak>=2) ms.push({text:`${streak}-day logging streak`});
-  if(g&&before.kcal<=g*1.05&&after.kcal>g*1.05) ms.push({text:`That puts you ${fmt(after.kcal-g)} kcal over today's target`,warn:true});
+  const over=!!g&&after.kcal>g*1.05, mk=isToday&&over?makeUp(after.kcal-g):null;
+  if(over) ms.splice(0,ms.length,{text:`${fmt(after.kcal-g)} kcal over your limit${mk?`. Tomorrow: no more than ${fmt(mk)} kcal`:''}`,warn:true});
   const big=ms.some(m=>!m.warn);
   const pick=a=>a[Math.floor(Math.random()*a.length)];
-  const title=ms.some(m=>m.key==='protein')?'Protein goal hit!':big?pick(['Amazing!','Crushing it!','Big win!']):pick(['Logged!','Nice one!','Got it!','On the board!','Fuelled up!']);
-  const colors=['var(--accent)','var(--protein)','var(--carbs)','var(--fat)','var(--good)'], n=big?28:16;
-  const burst=Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+Math.random()*0.35, d=62+Math.random()*(big?95:55);
-    return `<i style="--x:${Math.round(Math.cos(a)*d)}px;--y:${Math.round(Math.sin(a)*d)}px;--r:${Math.round(Math.random()*540-270)}deg;--c:${colors[i%colors.length]}"></i>`}).join('');
-  const pct=v=>g?Math.min(100,v/g*100):0, pScale=Math.max(pMax*1.15,after.p,1), over=g&&after.kcal>g*1.05;
+  const title=over?pick(['Too much','Over the limit','That\'s overeating']):ms.some(m=>m.key==='protein')?'Protein goal hit!':big?pick(['Amazing!','Crushing it!','Big win!']):pick(['Logged!','Nice one!','Got it!','On the board!','Fuelled up!']);
+  const pct=v=>g?Math.min(100,v/g*100):0, pScale=Math.max(pMax*1.15,after.p,1);
   const box=$('sheetBox');
-  box.classList.add('win-sheet');
-  box.innerHTML=`<div class="win">
-    <div class="win-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg><div class="burst">${burst}</div></div>
+  box.classList.add('win-sheet'); box.classList.toggle('lost',over);
+  box.innerHTML=`<div class="win${over?' win-over':''}">
+    <div class="win-badge${over?' over':''}">${big?'<i class="rays"></i>':''}${over?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v8M12 18v.2"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg><i class="shock"></i>'}</div>
     <h2 class="win-title" id="sheetTitle">${esc(title)}</h2>
     <p class="win-sub">${esc(items.length===1?items[0].name:items.length+' items')} added to ${esc(mealsLabel(items))}${isToday?'':', '+esc(fmtDate(date))}</p>
     <div class="win-stats">
@@ -1388,6 +1493,7 @@ function celebrate({items,before,after,date,streakBefore}){
   </div>`;
   $('sheet').hidden=false; syncScrollLock();
   feedback(big?'big':ms.some(m=>m.warn)?'warn':'log');
+  if(!over) setTimeout(()=>{if($('sheet').hidden) return; if(big) cannons(); else confetti({y:.52,n:70,angle:-1.57,spread:2.6,power:17})},180);
   box.querySelectorAll('.win-stat b').forEach((b,i)=>setTimeout(()=>countUp(b,0,num(b.dataset.to),650),reduceMotion()?0:400+i*110));
   setTimeout(()=>box.querySelectorAll('.win-bar i').forEach(i=>{i.style.transform=`translateX(${num(i.dataset.to)-100}%)`}),reduceMotion()?0:500);
   winAfter={from:before.kcal,to:after.kcal};
@@ -1399,7 +1505,7 @@ function celebrate({items,before,after,date,streakBefore}){
 function closeWin(){
   clearTimeout(winTimer);
   const box=$('sheetBox'); if($('sheet').hidden||!box.classList.contains('win-sheet')) return;
-  $('sheet').hidden=true; box.classList.remove('win-sheet'); syncScrollLock();
+  $('sheet').hidden=true; box.classList.remove('win-sheet','lost'); fxStop(); syncScrollLock();
   const w=winAfter; winAfter=null;
   if(w&&S.date===today()) countUp(document.querySelector('#summary .big'),w.from,w.to,700);
   if(bumpStreak){const s=$('streak'); if(s&&!s.hidden){s.classList.remove('bump');void s.offsetWidth;s.classList.add('bump')} bumpStreak=false}
@@ -1455,12 +1561,13 @@ function powerUp({before,after,streakBefore}){
     <div class="pw-stats"><span>${fmt(after.kcal)} kcal</span><span>${fmt(after.p)} g protein</span><span>${streak}-day streak</span><span>${goldDays} goal day${goldDays===1?'':'s'} this month</span></div>
     <button type="button" class="btn gold" data-pw-close>Keep it going</button>`;
   el.hidden=false; syncScrollLock(); pwOpenedAt=Date.now();
-  powerSound(); powerHaptic();
+  powerSound(); powerHaptic(); setTimeout(()=>{if(!el.hidden) cannons(FX_GOLD)},1250);
   pwAfter={from:before.kcal,to:after.kcal}; bumpStreak=streak>streakBefore;
   setTimeout(()=>{const b=el.querySelector('[data-pw-close]'); if(b) b.focus({preventScroll:true})},80);
 }
 function closePower(){
   const el=$('power'); if(el.hidden) return;
+  fxStop();
   el.hidden=true; el.innerHTML=''; syncScrollLock();
   const w=pwAfter; pwAfter=null;
   if(w&&S.date===today()) countUp(document.querySelector('#summary .big'),w.from,w.to,700);
@@ -1531,7 +1638,7 @@ function renderSummary(){
   const pScale=Math.max(pMax*1.15, t.p, 1);
   const pTgt = pMin? (pMax>pMin?`${fmt(pMin)}–${fmt(pMax)} g`:`${fmt(pMin)} g`) : 'no goal';
   let pNote='';
-  if(pMin){ if(t.p<pMin) pNote=`${fmt(pMin-t.p)} to go`; else if(pMax&&t.p>pMax) pNote='above range'; else pNote='on target'; }
+  if(pMin){ if(t.p<pMin) pNote=`${fmt(pMin-t.p)} to go`; else if(pMax&&t.p>pMax) pNote='high'; else pNote='on target'; }
   const cGoal=opt(g.carbs), fGoal=opt(g.fat);
   const wOf=(v,goal)=>goal?Math.min(100,v/Math.max(goal*1.15,v,1)*100):0;
   // ring and bars animate from the last values shown to the new ones
@@ -1542,7 +1649,10 @@ function renderSummary(){
   const zone = pMin?`<span class="zone" style="left:${pMin/pScale*100}%;width:${(pMax-pMin)/pScale*100}%"></span>`:'';
 
   let train;
-  if(!tr.n) train = `<span>Nothing logged ${S.date===today()?'yet today':'this day'}.</span>`;
+  const lastW=S.date===today()&&!tr.n?Object.keys(S.days).filter(x=>x<S.date&&S.days[x].workouts.length).sort().pop():null, gap=lastW?Math.round((parseYmd(S.date)-parseYmd(lastW))/864e5):0;
+  const carry=S.date===today()?carryOver():null;
+  if(gap>=3) train=`<span class="push">No workout in ${gap} days. Get back to it.</span>`;
+  else if(!tr.n) train = `<span>Nothing logged ${S.date===today()?'yet today':'this day'}.</span>`;
   else {
     const parts=[`<b>${tr.n}</b> exercise${tr.n>1?'s':''}`];
     if(tr.sets) parts.push(`<b>${tr.sets}</b> set${tr.sets>1?'s':''}`);
@@ -1564,6 +1674,7 @@ function renderSummary(){
         ${mrow('f','drop','Fat',t.f,fGoal?`of ${fmt(fGoal)}`:'')}
       </div>
     </div>
+    ${carry?`<div class="carry"><b>${fmt(carry.over)} kcal over yesterday.</b> ${carry.limit?`Make up for it: no more than ${fmt(carry.limit)} kcal today.`:'Stay on target today, and train.'}</div>`:''}
     <div class="trainline">${badge('dumbbell','accent',true)}<span class="tag">Training</span>${train}</div>
     <div class="saved-line" id="savedLine" aria-live="polite"></div>`;
   S.prevSum=next;
@@ -1814,12 +1925,12 @@ const BODY_BACK=[
   ['calves','M123.500 312 C130 312 136 319 136 333 C136 347 132 360 127 368 C124 354 123 332 123.500 312Z M120.500 312 C113 312 109 322 109 337 C110 351 114 364 120 372 C122 354 121 332 120.500 312Z']
 ];
 function figure(parts,work,label,pick){
-  const half=`<path class="bd" d="${BODY_HALF}"/>`+parts.map(([id,d])=>{const o=work[id]; return `<path class="mu${o?' '+o.role:''}${pick===id?' pick':''}" data-m="${id}" d="${d}"/>`}).join('');
+  const half=`<path class="bd" d="${BODY_HALF}"/>`+parts.map(([id,d])=>{const o=work[id]; return `<path class="mu${o?' '+o.role:''}${pick===id?' pick':''}"${o?` style="--n:${Object.keys(work).indexOf(id)}"`:''} data-m="${id}" d="${d}"/>`}).join('');
   return `<figure class="fig"><svg viewBox="12 6 176 428" aria-hidden="true"><path class="bd" d="M100 9 C111 9 118 18 118 32 C118 46 111 60 100 60 C89 60 82 46 82 32 C82 18 89 9 100 9Z"/><g>${half}</g><g transform="translate(200 0) scale(-1 1)">${half}</g></svg><figcaption>${label}</figcaption></figure>`;
 }
-function bodyMap(work,pick){
+function bodyMap(work,pick,light){
   const names=r=>Object.keys(work).filter(id=>work[id].role===r).map(id=>MUSCLES[id].toLowerCase()).join(', ');
-  return `<div class="body-map" role="img" aria-label="Body map. Main muscles: ${esc(names('main')||'none')}. Assisting: ${esc(names('assist')||'none')}.">${figure(BODY_FRONT,work,'Front',pick)}${figure(BODY_BACK,work,'Back',pick)}</div>
+  return `<div class="body-map${light?' light':''}" role="img" aria-label="Body map. Main muscles: ${esc(names('main')||'none')}. Assisting: ${esc(names('assist')||'none')}.">${figure(BODY_FRONT,work,'Front',pick)}${figure(BODY_BACK,work,'Back',pick)}</div>
     <div class="map-key"><span><i class="main"></i>Main muscle</span><span><i class="assist"></i>Assisting</span><span><i></i>Not worked</span></div>`;
 }
 function pickText(work,id){
@@ -1919,17 +2030,16 @@ function renderDone(fresh){
   const stats=[[ws.length,ws.length===1?'exercise':'exercises'],t.sets&&[t.sets,t.sets===1?'set':'sets'],reps&&[reps,reps===1?'rep':'reps'],t.vol&&[t.vol,`${unit} lifted`],t.min&&[t.min,'min cardio'],km&&[r1(km),'km']].filter(Boolean);
   const main=Object.keys(work).filter(id=>work[id].role==='main').sort((a,b)=>work[b].main-work[a].main||work[b].min-work[a].min), assist=Object.keys(work).filter(id=>work[id].role==='assist');
   const most=Math.max(1,...main.map(id=>work[id].main));
-  const colors=['var(--accent)','var(--protein)','var(--carbs)','var(--fat)','var(--good)'];
-  const burst=fresh?Array.from({length:28},(_,i)=>{const a=i/28*Math.PI*2+Math.random()*.35, r=62+Math.random()*95; return `<i style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px;--r:${Math.round(Math.random()*540-270)}deg;--c:${colors[i%5]}"></i>`}).join(''):'';
+  const facts=workoutFacts(S.date), pr=facts.some(f=>f.icon==='trophy');
   $('wkDate').textContent=S.date===today()?'Today':fmtDate(S.date,{day:'numeric',month:'short'});
-  $('wkBody').innerHTML=`<div class="wk-hero"><div class="win-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg><div class="burst">${burst}</div></div><h2 class="win-title">Workout done!</h2></div>
-    <div class="wk-stats">${stats.map(([v,l])=>`<div class="pstat"><b>${Number.isInteger(v)?fmt(v):r1(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
+  $('wkBody').innerHTML=`<div class="wk-hero"><div class="win-badge"><i class="rays"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg><i class="shock"></i></div><h2 class="win-title">${pr?'New record!':'Workout done!'}</h2></div>
+    <div class="wk-stats">${stats.map(([v,l])=>`<div class="pstat"><b${fresh&&Number.isInteger(v)?` data-to="${v}"`:''}>${Number.isInteger(v)?fmt(v):r1(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
     ${blank?`<p class="hint wk-note">${plural(blank,'set')} without reps ${blank===1?"isn't":"aren't"} counted.</p>`:''}
-    <div class="card"><div class="sec-head"><h2>Muscles hit</h2></div>${bodyMap(work)}
+    <div class="card"><div class="sec-head"><h2>Muscles hit</h2></div>${bodyMap(work,null,fresh)}
       ${main.length?`<div class="mus-rows">${main.map(id=>`<div class="mus-row"><span>${MUSCLES[id]}</span><i class="${work[id].main?'':'none'}" style="--w:${Math.round(work[id].main/most*100)}%"></i><b>${[work[id].main?plural(work[id].main,'set'):'',work[id].min?`${fmt(work[id].min)} min`:''].filter(Boolean).join(' + ')||'cardio'}</b></div>`).join('')}</div>`:''}
       ${assist.length?`<p class="hint">Also assisting: ${assist.map(id=>MUSCLES[id].toLowerCase()).join(', ')}.</p>`:''}</div>
     <div class="card"><div class="sec-head"><h2>What you did</h2></div><div class="wk-ex">${ws.map(w=>`<div><b>${esc(w.name)}</b><span>${esc(lastText(w))}</span></div>`).join('')}</div></div>
-    <div class="card"><div class="sec-head"><h2>Facts</h2></div><div class="wk-facts">${workoutFacts(S.date).map(f=>`<div>${badge(f.icon,f.color,true)}<p>${f.text}</p></div>`).join('')}</div></div>
+    <div class="card"><div class="sec-head"><h2>Facts</h2></div><div class="wk-facts">${facts.map(f=>`<div>${badge(f.icon,f.color,true)}<p>${f.text}</p></div>`).join('')}</div></div>
     <button type="button" class="btn good" data-wk-close>Done</button>`;
 }
 function finishWorkout(view){
@@ -1939,9 +2049,11 @@ function finishWorkout(view){
   if(fresh) updateDay(S.date,x=>{x.doneAt=new Date().toISOString()});
   hideToast(); renderDone(fresh);
   $('wkDone').hidden=false; $('wkDone').scrollTop=0; syncScrollLock();
-  if(fresh) feedback('big');
+  if(!fresh) return;
+  slamHaptic(); feedback('big'); setTimeout(()=>{if(!$('wkDone').hidden) cannons()},220);
+  $('wkBody').querySelectorAll('[data-to]').forEach((b,i)=>setTimeout(()=>countUp(b,0,num(b.dataset.to),900),reduceMotion()?0:250+i*90));
 }
-function closeDone(){$('wkDone').hidden=true; syncScrollLock()}
+function closeDone(){fxStop(); $('wkDone').hidden=true; syncScrollLock()}
 
 /* Progress */
 function niceScale(v){
@@ -2029,6 +2141,8 @@ function renderProgress(){
       <div class="stat">${badge(`target`,`good`,true)}<b>${inRange}/${tot.length}</b><span>days protein on target</span></div>
       <div class="stat">${badge(`dumbbell`,`accent`,true)}<b>${trained7}</b><span>training days, last 7</span></div>
     </div>
+    <div class="card"><div class="sec-head"><h3>${badge('trophy','warn')}Your reports</h3><span class="sub">No sugar-coating</span></div>
+      <div class="rep-btns"><button type="button" class="btn" data-report="week">Last week</button><button type="button" class="btn" data-report="month">Last month</button></div></div>
     <div class="card"><div class="sec-head"><h3>${badge(`flame`,`warn`)}Calories</h3><span class="sub">Last 14 days</span></div>
       <div class="chart">${barChart(width,kRows,{goal:num(g.kcal)||0,label:'Calories per day, last 14 days'})}</div>
       <div class="legend"><span><i style="background:var(--accent)"></i>At or under goal</span><span><i style="background:var(--warn)"></i>More than 5% over</span></div></div>
@@ -2049,7 +2163,7 @@ function fillGoalsForm(){
   if(S.goalsDirty) return;
   const g=S.goals;
   $('gKcal').value=g.kcal??''; $('gPmin').value=g.proteinMin??''; $('gPmax').value=g.proteinMax??'';
-  $('gC').value=g.carbs??''; $('gF').value=g.fat??''; $('gUnit').value=g.unit==='lb'?'lb':'kg';
+  $('gC').value=g.carbs??''; $('gF').value=g.fat??''; $('gTrain').value=trainTarget(); $('gUnit').value=g.unit==='lb'?'lb':'kg';
 }
 function renderBackupInfo(){
   let last=null; try{last=localStorage.getItem(BACKUP_KEY)}catch(e){}
@@ -2077,6 +2191,7 @@ async function renderStorageInfo(){
     :'Every change is saved straight away with a second copy as a safety net. Backups cover you if the app is deleted or you change phones.';
 }
 function renderProfile(){
+  renderAvatar();
   const p=S.profile, el=$('profileSum');
   if(!p||p.skipped||!GOALS[p.goal]){
     $('profileGoal').textContent='Not set up yet';
@@ -2084,7 +2199,7 @@ function renderProfile(){
     $('profileEdit').textContent='Set up'; return;
   }
   const pl=calcPlan(p);
-  $('profileGoal').innerHTML=`<span class="goal-chip">${GOALS[p.goal].tag}</span> ${esc(p.age)} yrs · ${esc(hFmt(p.heightCm,p.units))}`;
+  $('profileGoal').innerHTML=`<span class="goal-chip">${GOALS[p.goal].tag}</span> <span style="white-space:nowrap">${esc(p.age)} yrs · ${esc(hFmt(p.heightCm,p.units))}</span>`;
   const tile=(v,l)=>`<div class="pstat"><b>${v}</b><span>${l}</span></div>`;
   el.innerHTML=tile(esc(wFmt(p.weightKg,p.units)),'Weight')
     +(p.targetKg?tile(esc(wFmt(p.targetKg,p.units)),'Target'):'')
@@ -2100,6 +2215,7 @@ function renderTargets(){
     +row('egg','protein','Protein',pr,g.proteinMin!=null?'minimum to hit each day':'')
     +row('wheat','carbs','Carbs',g.carbs!=null?`${fmt(g.carbs)} g`:'Track only','')
     +row('drop','fat','Fat',g.fat!=null?`${fmt(g.fat)} g`:'Track only','')
+    +row('dumbbell','accent','Training',`${trainTarget()} day${trainTarget()===1?'':'s'} a week`,'reports judge you on this')
     +row('scale','accent','Weight unit',esc(g.unit==='lb'?'lb':'kg'),'');
 }
 function showGoalsEdit(on){
@@ -2421,7 +2537,7 @@ function editFood(id){
 
 /* ---------- add food panel ---------- */
 function syncScrollLock(){
-  const open=['onboard','recipe','adder','exAdder','wkDone','musSheet','sheet','power','cal'].some(id=>{const el=$(id);return el&&!el.hidden});
+  const open=['onboard','recipe','adder','exAdder','wkDone','musSheet','report','avSheet','sheet','power','cal'].some(id=>{const el=$(id);return el&&!el.hidden});
   document.documentElement.style.overflow=open?'hidden':'';
 }
 function setMeal(m){
@@ -2576,7 +2692,7 @@ $('goalsForm').addEventListener('submit',e=>{
   e.preventDefault();
   let pMin=opt($('gPmin').value), pMax=opt($('gPmax').value);
   if(pMin!==null&&pMax!==null&&pMax<pMin){const t=pMin;pMin=pMax;pMax=t}
-  S.goals={kcal:opt($('gKcal').value),proteinMin:pMin,proteinMax:pMax??pMin,carbs:opt($('gC').value),fat:opt($('gF').value),unit:$('gUnit').value};
+  S.goals={kcal:opt($('gKcal').value),proteinMin:pMin,proteinMax:pMax??pMin,carbs:opt($('gC').value),fat:opt($('gF').value),trainDays:opt($('gTrain').value),unit:$('gUnit').value};
   S.goalsDirty=false; save(); document.activeElement.blur&&document.activeElement.blur(); showGoalsEdit(false); toast('Targets saved'); render();
 });
 $('goalsEditBtn').addEventListener('click',()=>{showGoalsEdit(true);setTimeout(()=>$('gKcal').focus({preventScroll:true}),50)});
@@ -2627,8 +2743,8 @@ $('importFile').addEventListener('change',async e=>{
 $('importNo').addEventListener('click',()=>{S.pendingImport=null;$('importConfirm').hidden=true});
 $('importYes').addEventListener('click',()=>{
   if(!S.pendingImport) return;
-  const keepProfile=S.profile;
-  apply(S.pendingImport); if(!S.profile) S.profile=keepProfile;
+  const keepProfile=S.profile, keepAvatar=S.avatar;
+  apply(S.pendingImport); if(!S.profile) S.profile=keepProfile; if(!S.avatar) S.avatar=keepAvatar;
   loadError=false; notice('');
   S.pendingImport=null; $('importConfirm').hidden=true;
   S.goalsDirty=false; save(); render(); toast('Backup restored');
@@ -2645,7 +2761,7 @@ $('importYes').addEventListener('click',()=>{
 
 // Roll the date over if the app stays open past midnight
 let lastToday=today();
-function checkDay(){const t=today(); if(t!==lastToday){ if(S.date===lastToday) S.date=t; lastToday=t; if(!editingLive()) render() }}
+function checkDay(){const t=today(); if(t!==lastToday){ if(S.date===lastToday) S.date=t; lastToday=t; if(!editingLive()) render(); setTimeout(maybeReport,700) }}
 setInterval(checkDay,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) checkDay()});
 
@@ -3474,7 +3590,7 @@ $('obForm').addEventListener('submit',e=>{
   } else if(step==='results'){
     const p=profileFromOb(d), pl=calcPlan(p);
     S.profile={...p,updatedAt:new Date().toISOString()};
-    S.goals={kcal:pl.kcal,proteinMin:pl.pMin,proteinMax:pl.pMax,carbs:pl.carbs,fat:pl.fat,unit:d.units==='imperial'?'lb':'kg'};
+    S.goals={kcal:pl.kcal,proteinMin:pl.pMin,proteinMax:pl.pMax,carbs:pl.carbs,fat:pl.fat,trainDays:null,unit:d.units==='imperial'?'lb':'kg'};
     S.goalsDirty=false; save(); closeOnboarding(); render();
     toast(`Plan saved: ${fmt(pl.kcal)} kcal, ${pl.pMin}–${pl.pMax} g protein`);
     return;
@@ -3484,6 +3600,247 @@ $('obForm').addEventListener('submit',e=>{
   renderOb(); if(!err) $('onboard').scrollTop=0;
 });
 $('profileEdit').addEventListener('click',openOnboarding);
+
+/* ---------- big effects: one full-screen canvas for confetti, so hundreds of pieces cost one layer ---------- */
+const FX_COLORS=['#7392FF','#FF8B4D','#FFCF3A','#A98EFF','#5CCB8A','#FF6A4D'], FX_GOLD=['#FFCF3A','#FFE27A','#FFF7C2','#E09A00','#FFFFFF'];
+let fx=null, fxGen=0; // fxGen: clearing the effects also cancels volleys that are still to come
+function confetti({x=.5,y=.5,n=80,angle=-Math.PI/2,spread=Math.PI*2,power=13,colors=FX_COLORS}={}){
+  if(reduceMotion()||document.hidden) return;
+  if(!fx){
+    const c=document.createElement('canvas'), k=Math.min(2,window.devicePixelRatio||1), W=window.innerWidth, H=window.innerHeight;
+    c.className='fx'; c.width=W*k; c.height=H*k; c.setAttribute('aria-hidden','true'); document.body.appendChild(c);
+    const g=c.getContext('2d'); g.scale(k,k); fx={c,g,W,H,p:[],last:0}; requestAnimationFrame(fxFrame);
+  }
+  for(let i=0;i<n&&fx.p.length<420;i++){
+    const a=angle+(Math.random()-.5)*spread, v=power*(.35+Math.random()*.85);
+    fx.p.push({x:x*fx.W,y:y*fx.H,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6.3,vr:(Math.random()-.5)*.35,f:Math.random()*6.3,vf:.12+Math.random()*.2,w:5+Math.random()*6,h:i%4?8+Math.random()*7:5,round:i%4===0,c:colors[i%colors.length],t:0});
+  }
+}
+function fxFrame(now){
+  if(!fx) return;
+  const s=Math.min(3,fx.last?(now-fx.last)/16.67:1), {g,W,H}=fx; fx.last=now; g.clearRect(0,0,W,H);
+  fx.p=fx.p.filter(p=>p.y<H+30&&p.t<260);
+  for(const p of fx.p){
+    p.t+=s; const d=Math.pow(.975,s); p.vx*=d; p.vy=p.vy*d+.3*s; p.x+=p.vx*s; p.y+=p.vy*s; p.r+=p.vr*s; p.f+=p.vf*s;
+    g.save(); g.globalAlpha=p.t>200?Math.max(0,(260-p.t)/60):1; g.translate(p.x,p.y); g.rotate(p.r); g.scale(1,Math.cos(p.f)); g.fillStyle=p.c;
+    if(p.round){g.beginPath();g.arc(0,0,p.w/2,0,6.3);g.fill()} else g.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    g.restore();
+  }
+  if(fx.p.length) requestAnimationFrame(fxFrame); else {fx.c.remove(); fx=null}
+}
+function fxStop(){fxGen++; if(fx){fx.c.remove(); fx=null}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden) fxStop()});
+// two cannons from the bottom corners, then a second volley
+function cannons(colors=FX_COLORS){
+  const gen=fxGen, fire=()=>{if(gen!==fxGen) return; confetti({x:0,y:.92,n:70,angle:-1.05,spread:.6,power:24,colors}); confetti({x:1,y:.92,n:70,angle:-2.09,spread:.6,power:24,colors})};
+  fire(); setTimeout(fire,320); setTimeout(()=>{if(gen===fxGen) confetti({y:.35,n:50,power:15,colors})},620);
+}
+// low impact for the grade landing: a thump, plus a falling growl when the news is bad
+function slamSound(bad){
+  if(!soundOn||!actx) return;
+  try{
+    const t=actx.currentTime+.01, o=actx.createOscillator(), g=actx.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(38,t+.35); g.gain.setValueAtTime(.5,t); g.gain.exponentialRampToValueAtTime(.0001,t+.5); o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+.55);
+    if(bad){const s=actx.createOscillator(), h=actx.createGain(), l=actx.createBiquadFilter(); l.type='lowpass'; l.frequency.value=700; s.type='sawtooth'; s.frequency.setValueAtTime(196,t+.1); s.frequency.exponentialRampToValueAtTime(82,t+.95); h.gain.setValueAtTime(.0001,t+.1); h.gain.exponentialRampToValueAtTime(.13,t+.18); h.gain.exponentialRampToValueAtTime(.0001,t+1.05); s.connect(l); l.connect(h); h.connect(actx.destination); s.start(t+.1); s.stop(t+1.1)}
+  }catch(e){}
+  if(!bad) setTimeout(()=>chime('big'),160);
+}
+function slamHaptic(){if(!hapticsOn) return; if(navigator.vibrate){try{navigator.vibrate([90,40,40])}catch(e){} return} [0,45,90].forEach(ms=>setTimeout(tick,ms))}
+
+/* ---------- daily calorie limit ---------- */
+// What to eat the day after going over: take back what you went over, but at most 15% of the target and never below a safe minimum
+function makeUp(over){
+  const g=num(S.goals.kcal), p=S.profile, floor=p&&p.sex==='male'?1500:p&&p.sex?1200:1500;
+  if(!g||over<=0) return null;
+  const to=Math.round(Math.max(Math.min(floor,g),g-Math.min(over,g*.15))/10)*10;
+  return g-to>=30?to:null;
+}
+// yesterday's overshoot, if it calls for a lower limit today
+function carryOver(){
+  const y=S.days[addDays(today(),-1)], g=num(S.goals.kcal); if(!y||!g) return null;
+  const over=foodTotals(y.foods).kcal-g; if(over<=g*.05) return null;
+  return {over,limit:makeUp(over)};
+}
+function limitWarning(before,after,date){
+  const g=num(S.goals.kcal); if(!g||after<=before) return null;
+  const isToday=date===today(), over=after-g, was=before-g;
+  if(over>g*.05){
+    const to=makeUp(over);
+    return {bad:true,title:was>0?"You're already over your limit":'This puts you over your limit',yes:'Add it anyway',
+      text:was>0?`You are ${fmt(was)} kcal over. This makes it ${fmt(over)}. Stop here.`:`You will be ${fmt(over)} kcal over your ${fmt(g)} kcal limit. That is overeating. Skip it or take a smaller portion.`,
+      next:!isToday?'':to?`If you add it, eat no more than ${fmt(to)} kcal tomorrow to make up for it.`:'Your target is already at the minimum, so eating less tomorrow is not the fix. Stay on target and train.'};
+  }
+  if(over>0) return {title:"You're at your limit",text:`This takes you ${fmt(over)} kcal past ${fmt(g)}. That's within 5%, so the day still counts, but you're done eating${isToday?' for today':''}.`};
+  const carry=isToday?carryOver():null;
+  if(carry&&carry.limit&&after>carry.limit) return {title:'Past your make-up limit',text:`You went ${fmt(carry.over)} kcal over yesterday, so today's limit is ${fmt(carry.limit)} kcal. This goes ${fmt(after-carry.limit)} past it.`};
+  if(after>=g*.9) return {title:'Almost at your limit',text:-over<1?'This uses up your last calories. Nothing more after this.':`Only ${fmt(-over)} kcal left after this. One more snack and you're over.`};
+  return null;
+}
+
+/* ---------- profile photo (a small square copy, stored and backed up with the log) ---------- */
+const AVATAR_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+function renderAvatar(){
+  const b=$('avatarBtn');
+  b.innerHTML=`${S.avatar?`<img src="${S.avatar}" alt="">`:`<span class="av-ph">${ico('user')}</span>`}<span class="av-edit">${ico('pencil')}</span>`;
+  b.setAttribute('aria-label',S.avatar?'Change profile photo':'Add a profile photo');
+}
+$('avatarBtn').addEventListener('click',()=>{ if(!S.avatar) return $('avatarFile').click(); $('avPreview').src=S.avatar; $('avSheet').hidden=false; syncScrollLock() });
+function closeAv(){$('avSheet').hidden=true; syncScrollLock()}
+$('avSheet').addEventListener('click',e=>{
+  if(e.target.closest('[data-av-pick]')){closeAv(); return $('avatarFile').click()}
+  if(e.target.closest('[data-av-del]')){const old=S.avatar; S.avatar=null; save(); renderAvatar(); closeAv(); return toast('Photo removed','Undo',()=>{S.avatar=old;save();renderAvatar()})}
+  if(e.target===$('avSheet')||e.target.closest('[data-av-close]')) closeAv();
+});
+$('avatarFile').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0]; e.target.value=''; if(!file) return;
+  const url=URL.createObjectURL(file), img=new Image();
+  img.onerror=()=>{URL.revokeObjectURL(url); toast("That photo couldn't be opened. Try another one.")};
+  img.onload=()=>{
+    const w=img.naturalWidth, h=img.naturalHeight, s=Math.min(w,h), c=document.createElement('canvas'); c.width=c.height=320;
+    c.getContext('2d').drawImage(img,(w-s)/2,(h-s)*.35,s,s,0,0,320,320); // portraits: keep a little more of the top, where the face is
+    URL.revokeObjectURL(url); const old=S.avatar; S.avatar=c.toDataURL('image/jpeg',.85);
+    if(!save()){S.avatar=old; save(); renderAvatar(); return toast("The photo couldn't be saved on this phone.")}
+    renderAvatar(); const b=$('avatarBtn'); b.classList.remove('pop-in'); void b.offsetWidth; b.classList.add('pop-in'); haptic('log'); toast('Profile photo saved');
+  };
+  img.src=url;
+});
+
+/* ---------- weekly and monthly report: a straight verdict from your own log ---------- */
+const REPORT_KEY='fuel-iron.reports';
+function trainTarget(){const t=num(S.goals.trainDays); return t?Math.min(7,Math.max(1,Math.round(t))):({sedentary:2,light:3,moderate:4,very:6,extra:6}[S.profile&&S.profile.activity]||3)}
+function mondayOf(d){return addDays(d,-((parseYmd(d).getDay()+6)%7))}
+function firstDay(){return Object.keys(S.days).sort()[0]||null}
+function lastPeriod(kind){
+  if(kind==='week'){const m=addDays(mondayOf(today()),-7); return {kind,from:m,to:addDays(m,6),prev:[addDays(m,-7),addDays(m,-1)]}}
+  const to=addDays(today().slice(0,8)+'01',-1), from=to.slice(0,8)+'01', pt=addDays(from,-1); return {kind,from,to,prev:[pt.slice(0,8)+'01',pt]};
+}
+function daysBetween(a,b){const out=[]; for(let d=a;d<=b;d=addDays(d,1)) out.push(d); return out}
+function periodStats(from,to){
+  const first=firstDay(), days=daysBetween(from,to), counted=days.filter(d=>first&&d>=first), g=num(S.goals.kcal), pMin=num(S.goals.proteinMin);
+  const r={days,n:counted.length,logged:0,kcal:0,p:0,on:0,near:0,over:0,under:0,pHit:0,trained:0,sets:0,vol:0,min:0,ws:[],bars:[]};
+  for(const d of days){
+    const x=S.days[d], t=x&&x.foods.length?foodTotals(x.foods):null, done=x?x.workouts.filter(isDone):[]; let cls='none';
+    if(t){
+      const pct=g?t.kcal/g:0; r.logged++; r.kcal+=t.kcal; r.p+=t.p; if(pMin&&t.p>=pMin) r.pHit++;
+      if(g){ if(pct>1.05){r.over++;cls='over'} else if(pct>=.9){r.on++;cls='on'} else {r.under++;cls='under'} if((pct>=.8&&pct<.9)||(pct>1.05&&pct<=1.1)) r.near++ }
+    }
+    if(done.length){r.trained++; const tt=trainTotals(done); r.sets+=tt.sets; r.vol+=tt.vol; r.min+=tt.min; r.ws.push(...done)}
+    r.bars.push({d,k:t?t.kcal:0,cls,trained:done.length>0});
+  }
+  r.avg=r.logged?r.kcal/r.logged:0; r.avgP=r.logged?r.p/r.logged:0;
+  r.plan=Math.max(1,Math.round(trainTarget()*r.n/7));
+  const parts=[[10,r.logged/r.n],[35,Math.min(1,r.trained/r.plan)]]; if(g) parts.push([35,(r.on+r.near*.5)/r.n]); if(pMin) parts.push([20,r.pHit/r.n]);
+  r.score=r.n?Math.round(parts.reduce((a,[w,v])=>a+w*v,0)/parts.reduce((a,[w])=>a+w,0)*100):0;
+  r.grade=r.score>=85?'A':r.score>=70?'B':r.score>=55?'C':r.score>=40?'D':'F';
+  return r;
+}
+function bestsIn(from,to){ // exercises whose heaviest set beat everything before the period
+  const top=(ds,k)=>Math.max(0,...ds.flatMap(d=>S.days[d].workouts).filter(w=>w.kind!=='cardio'&&key(w.name)===k).flatMap(w=>w.sets||[]).filter(s=>num(s.r)>0).map(s=>num(s.w)));
+  const all=Object.keys(S.days), now=all.filter(d=>d>=from&&d<=to), old=all.filter(d=>d<from), names=new Map(now.flatMap(d=>S.days[d].workouts).filter(w=>w.kind!=='cardio').map(w=>[key(w.name),w.name]));
+  return [...names].map(([k,n])=>({n,a:top(now,k),b:top(old,k)})).filter(x=>x.b>0&&x.a>x.b);
+}
+function missedMuscles(ws){const m=muscleWork(ws); return ['chest','lats','upperBack','quads','hamstrings','glutes','sideDelts','biceps','triceps','abs','calves'].filter(id=>!(m[id]&&m[id].role==='main')).map(id=>MUSCLES[id].toLowerCase())}
+function andList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function foodVerdict(r,u){
+  const out=[], g=num(S.goals.kcal), p=S.profile, plan=p&&GOALS[p.goal]&&p.weightKg?calcPlan(p):null, bad=t=>out.push({bad:true,t}), good=t=>out.push({t});
+  if(!r.logged){bad(`You logged no food all ${u}. You can't fix what you don't track.`); return out}
+  if(r.logged<r.n*.7) bad(`You only logged ${r.logged} of ${r.n} days. The days you skip are usually the bad ones.`);
+  if(g){
+    if(r.over/r.logged>=.4) bad(`Over your limit on ${r.over} of ${r.logged} logged days. That is overeating, and overeating makes you fat.`);
+    else if(r.over) bad(`${plural(r.over,'day')} over your limit. Don't let that become a habit.`);
+    if(r.under/r.logged>=.4) bad(`Far below your target on ${r.under} of ${r.logged} logged days. That isn't discipline. It costs you muscle and energy, so eat enough.`);
+    if(r.on/r.logged>=.7) good(`On target ${r.on} of ${r.logged} logged days. That's how it's done.`);
+  }
+  if(plan&&r.logged>=3){
+    const diff=r.avg-plan.tdee, kg=Math.abs(diff)*7/7700, pace=p.units==='imperial'?`${r1(kg/LB)} lb`:`${r1(kg)} kg`, big=Math.abs(diff)>=100;
+    if(p.goal==='cut') diff>0?bad(`You say you're cutting, but you averaged ${fmt(diff)} kcal above maintenance. Like this you gain fat, not lose it.`):big?good(`You averaged ${fmt(-diff)} kcal below maintenance. That's a pace of roughly ${pace} a week.`):bad('You barely ate below maintenance. That cut is going nowhere.');
+    else if(p.goal==='bulk') diff<0?bad(`You want to build muscle, but you averaged ${fmt(-diff)} kcal below maintenance. You can't build from nothing.`):diff>plan.tdee*.2?bad(`You averaged ${fmt(diff)} kcal above maintenance. That's more than muscle needs, and the rest becomes fat.`):0;
+    else if(diff>150) bad(`You averaged ${fmt(diff)} kcal above maintenance. Keep it up and you gain roughly ${pace} a week.`);
+  }
+  if(num(S.goals.proteinMin)) r.pHit/r.logged>=.7?good(`Protein hit on ${r.pHit} of ${r.logged} logged days.`):bad(`Protein hit on only ${r.pHit} of ${r.logged} logged days. Your muscles need it.`);
+  return out.slice(0,4);
+}
+function trainVerdict(r,prev,per,u){
+  const out=[], bad=t=>out.push({bad:true,t}), good=t=>out.push({t});
+  if(!r.trained) bad(`Zero workouts. Your plan was ${r.plan}. No training means no results, so stop making excuses and move.`);
+  else if(r.trained<r.plan) bad(`${r.trained} of ${r.plan} planned training days. ${r.trained/r.plan>=.7?'Close, but close is not done.':'Not good enough. Push harder.'}`);
+  else good(`${r.trained} training days with a plan of ${r.plan}. You showed up.`);
+  const b=bestsIn(per.from,per.to); if(b.length) good(`New best: ${andList(b.slice(0,2).map(x=>`${esc(x.n)} ${r1(x.a)} ${esc(S.goals.unit||'kg')}`))}${b.length>2?`, plus ${b.length-2} more`:''}.`);
+  if(r.sets&&prev.sets){const c=Math.round((r.sets/prev.sets-1)*100); if(c<=-15) bad(`${-c}% fewer sets than the ${u} before. You're slacking.`); else if(c>=10) good(`${c}% more sets than the ${u} before.`)}
+  if(r.trained){const m=missedMuscles(r.ws); if(m.length) bad(`Never trained as a main muscle: ${andList(m.slice(0,3))}${m.length>3?`, plus ${m.length-3} more`:''}.`)}
+  return out.slice(0,4);
+}
+function orders(r,u){
+  const out=[], g=num(S.goals.kcal), miss=missedMuscles(r.ws);
+  if(r.trained<r.plan) out.push(['dumbbell','accent',`Train ${trainTarget()} days a week. Put them in your calendar now.`]);
+  if(g&&r.over) out.push(['flame','warn',`Stay under ${fmt(g)} kcal every day. Check what's left before you eat, not after.`]);
+  else if(g&&r.under/(r.logged||1)>=.4) out.push(['flame','warn',`Eat up to your ${fmt(g)} kcal. Starving yourself is not a plan.`]);
+  if(r.logged<r.n) out.push(['pencil','good','Log every day, especially the bad ones.']);
+  if(num(S.goals.proteinMin)&&r.pHit<r.n*.7) out.push(['egg','protein',`Get at least ${fmt(num(S.goals.proteinMin))} g of protein a day.`]);
+  if(r.trained&&miss.length) out.push(['target','fat',`Train your ${andList(miss.slice(0,2))}.`]);
+  if(out.length<3) out.push(['trophy','carbs','Add a little weight or one more rep on every lift.']);
+  return out.slice(0,3);
+}
+const GRADE_TEXT={A:['Outstanding','You did what you said you would. Do it again.'],B:['Good, not great','Solid work. You know where you left points behind.'],C:['Average','You did half the job. Half the job gets half the results.'],D:['Poor','This is not good. You are better than this, so prove it.'],F:['You failed','No excuses. This was bad, and only you can fix it.']};
+let rep=null;
+function openReport(kind,auto){
+  const per=lastPeriod(kind), first=firstDay(); if(!first||first>per.to) return false;
+  const r=periodStats(per.from,per.to); rep={kind,auto,per,r,prev:periodStats(...per.prev),page:0};
+  $('report').hidden=false; syncScrollLock(); renderReport(); return true;
+}
+function seenReports(){try{return JSON.parse(localStorage.getItem(REPORT_KEY)||'{}')||{}}catch(e){return {}}}
+function reportDue(kind){const first=firstDay(), per=lastPeriod(kind); return !!first&&first<=per.to&&(seenReports()[kind]||'')<per.from}
+function markReport(kind,from){try{localStorage.setItem(REPORT_KEY,JSON.stringify({...seenReports(),[kind]:from}))}catch(e){}}
+function maybeReport(){ // the first time the app opens in a new week or month
+  if(loadError||!S.profile||document.documentElement.style.overflow==='hidden') return;
+  if(reportDue('week')) openReport('week',true); else if(reportDue('month')) openReport('month',true);
+}
+function closeReport(){
+  if(!rep) return; const {kind:k,auto}=rep; markReport(k,rep.per.from); rep=null; $('report').hidden=true; $('report').innerHTML=''; fxStop(); syncScrollLock();
+  if(auto) setTimeout(maybeReport,350); // a month report may be waiting too
+}
+function repTitle(){const {kind,per}=rep; return kind==='week'?`${fmtDate(per.from,{day:'numeric',month:'short'})} – ${fmtDate(per.to,{day:'numeric',month:'short'})}`:fmtDate(per.from,{month:'long',year:'numeric'})}
+function lines(a){return `<div class="rp-lines">${a.map((l,i)=>`<div class="${l.bad?'bad':'ok'}" style="--i:${i}"><span>${ico(l.bad?'close':'check')}</span><p>${l.t}</p></div>`).join('')}</div>`}
+function renderReport(){
+  const {r,prev,per,page,kind}=rep, u=kind, el=$('report'), good=r.score>=70, tone=page===0?'mid':good?'good':r.score>=55?'mid':'bad', g=num(S.goals.kcal);
+  const [head,sub]=!r.logged&&!r.trained?['Nothing logged',`A whole ${u} with no food and no training in the log. That's a fail.`]:GRADE_TEXT[r.grade];
+  let body='', next='Next';
+  if(page===0){
+    body=`<div class="rp-mid"><div class="rp-face">${S.avatar?`<img src="${S.avatar}" alt="">`:ico('trophy')}</div><p class="rp-over">${esc(repTitle())}</p><h2 id="repTitle">Your ${u} is in</h2><p class="rp-sub">${r.n<r.days.length?`Counting the ${plural(r.n,'day')} since you started. `:''}No sugar-coating. Ready?</p></div>`; next='Show me';
+  } else if(page===1){
+    const row=(ic,l,v,ok)=>`<div class="${ok?'ok':'bad'}">${ico(ic)}<span>${l}</span><b>${v}</b></div>`;
+    body=`<div class="rp-mid"><div class="rp-grade" aria-label="Grade ${r.grade}">${good?'<i class="rays"></i>':''}<i class="rp-shock"></i><i class="rp-shock two"></i><b>${r.grade}</b>${good?'':'<svg class="rp-crack" viewBox="0 0 200 200" aria-hidden="true"><path d="M104 8l-10 34 16 18-22 30M190 92l-36 6-12 18-26-6M30 176l20-30 24-2 8-26M160 170l-22-22 2-18"/></svg>'}</div>
+      <h2 id="repTitle">${head}${page===1&&(r.logged||r.trained)&&r.grade!=='B'&&r.grade!=='F'?` ${u}`:''}</h2><p class="rp-sub">${sub}</p>
+      <div class="rp-rows">${g?row('flame','Days on calories',`${r.on}/${r.n}`,r.on/r.n>=.7):''}${num(S.goals.proteinMin)?row('egg','Days on protein',`${r.pHit}/${r.n}`,r.pHit/r.n>=.7):''}${row('dumbbell','Training days',`${r.trained}/${r.plan}`,r.trained>=r.plan)}${row('target','Score',`<span data-to="${r.score}">${r.score}</span>/100`,good)}</div></div>`;
+  } else if(page===2){
+    const max=Math.max(g*1.3,...r.bars.map(b=>b.k),1), wk=kind==='week';
+    body=`<p class="rp-over">Food</p><h2 id="repTitle">${r.logged?`${fmt(r.avg)} kcal a day`:'No food logged'}</h2>${r.logged?`<p class="rp-sub">Average of ${plural(r.logged,'logged day')}${g?`, with a limit of ${fmt(g)}`:''}</p>`:''}
+      <div class="rp-chart ${wk?'':'month'}" role="img" aria-label="${r.on} days on target, ${r.over} over, ${r.under} under">${g?`<em style="bottom:calc(20px + (100% - 20px)*${(g/max).toFixed(3)})"></em>`:''}${r.bars.map((b,i)=>`<div><span><i class="${b.cls}" style="height:${b.k?Math.max(4,b.k/max*100):2}%;--i:${wk?i*2:i*.5}"></i></span><small>${wk?'MTWTFSS'[i]:i%7===0?i+1:''}</small></div>`).join('')}</div>
+      <div class="rp-key"><span><i class="on"></i>On target</span><span><i class="over"></i>Over</span><span><i class="under"></i>Too low</span></div>${lines(foodVerdict(r,u))}`;
+  } else if(page===3){
+    body=`<p class="rp-over">Training</p><h2 id="repTitle">${r.trained?plural(r.trained,'training day'):'No training'}</h2><p class="rp-sub">${[r.sets&&plural(r.sets,'set'),r.vol&&`${fmt(r.vol)} ${esc(S.goals.unit||'kg')} lifted`,r.min&&`${fmt(r.min)} min cardio`].filter(Boolean).join(' · ')||'Not a single set.'}</p>${bodyMap(muscleWork(r.ws))}${lines(trainVerdict(r,prev,per,u))}`;
+  } else {
+    body=`<p class="rp-over">This ${u}</p><h2 id="repTitle">${good?'Now beat it':'Fix it'}</h2><p class="rp-sub">${good?'Good results are only good if you repeat them.':'You know what went wrong. Do this:'}</p><div class="rp-orders">${orders(r,u).map(([ic,c,t],i)=>`<div style="--i:${i}"><b>${i+1}</b><p>${t}</p>${badge(ic,c,true)}</div>`).join('')}</div>`; next=good?"Let's go":"I'll do better";
+  }
+  el.className=`report ${tone}`;
+  el.innerHTML=`<div class="rp-top"><div class="rp-steps" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<=page?'on':''}"></i>`).join('')}</div><button type="button" class="icon" data-rp-close aria-label="Close report">${ico('close')}</button></div>
+    <div class="rp-page p${page}">${body}</div><div class="rp-foot">${page?`<button type="button" class="btn" data-rp-back>Back</button>`:''}<button type="button" class="btn rp-next" data-rp-next>${next}</button></div>`;
+  fxStop();
+  if(page===1&&!rep.shown){
+    rep.shown=true; markReport(kind,per.from); el.classList.add('fresh');
+    setTimeout(()=>{if(!rep) return; slamSound(!good); slamHaptic(); if(good) cannons(r.grade==='A'?FX_GOLD:FX_COLORS)},reduceMotion()?0:300);
+    countUp(el.querySelector('[data-to]'),0,r.score,1100);
+  }
+  setTimeout(()=>{const b=el.querySelector('[data-rp-next]'); if(b) b.focus({preventScroll:true})},60);
+}
+$('report').addEventListener('click',e=>{
+  if(!rep) return;
+  if(e.target.closest('[data-rp-close]')) return closeReport();
+  if(e.target.closest('[data-rp-back]')){rep.page--; return renderReport()}
+  if(e.target.closest('[data-rp-next]')){unlockAudio(); if(rep.page===4) return closeReport(); rep.page++; if(rep.page>1) tick(); renderReport()}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape') return; if(!$('report').hidden) closeReport(); else if(!$('avSheet').hidden) closeAv()});
+$('panel-progress').addEventListener('click',e=>{const b=e.target.closest('[data-report]'); if(b&&!openReport(b.dataset.report)) toast(`Your first ${b.dataset.report} report comes after your first full ${b.dataset.report}.`)});
 
 /* ---------- start ---------- */
 (async function start(){
@@ -3507,6 +3864,7 @@ $('profileEdit').addEventListener('click',openOnboarding);
   if(loadError) notice("Your saved log couldn't be read on this phone. If you have a backup, restore it from Goals → Backup.");
   if(restored&&Object.keys(S.days).length) toast('Recovered your log from the safety copy on this phone.');
   if(!S.profile) openOnboarding();
+  setTimeout(maybeReport,700);
 })();
 if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator && location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});
