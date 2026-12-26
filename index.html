@@ -56,7 +56,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 img,svg{-webkit-user-drag:none}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 img{max-width:100%}
-.app{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(90px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.app{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(90px + env(safe-area-inset-bottom,0px));overflow-x:clip;display:flex;flex-direction:column;gap:14px}
 h1,h2,h3{margin:0;text-wrap:balance}
 button{font-family:inherit;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -113,10 +113,14 @@ button{font-family:inherit;touch-action:manipulation}
   padding:6px max(8px,calc((100% - 720px)/2),env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,calc((100% - 720px)/2),env(safe-area-inset-left,0px));
   background:var(--tabbar);border-top:1px solid var(--line)}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:54px;min-width:0;border:0;background:none;color:var(--muted);font:600 11px var(--body);cursor:pointer;border-radius:12px}
-.tabs .ti{display:grid;place-items:center;width:56px;height:30px;border-radius:999px;transition:background .2s ease}
+.tabs .ti{display:grid;place-items:center;width:56px;height:30px;border-radius:999px;transition:transform .15s ease}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-selected="true"]{color:var(--accent)}
-.tabs button[aria-selected="true"] .ti{background:var(--accent-soft)}
+.tabs button{grid-row:1;position:relative;transition:color .2s ease}
+/* one highlight that slides between the tabs */
+.tabs [data-tab=food]{grid-column:1}.tabs [data-tab=train]{grid-column:2}.tabs [data-tab=progress]{grid-column:3}.tabs [data-tab=goals]{grid-column:4}
+.tab-pill{grid-area:1 / 1;align-self:start;display:grid;justify-items:center;padding-top:var(--pill-y,3px);pointer-events:none;transform:translate3d(calc(var(--i,0)*100%),0,0);transition:transform .38s cubic-bezier(.22,.8,.2,1)}
+.tab-pill::before{content:"";width:56px;height:30px;border-radius:999px;background:var(--accent-soft)}
 .tabs button:active .ti{transform:scale(.92)}
 .panel{display:flex;flex-direction:column;gap:14px}
 
@@ -374,9 +378,6 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 @media (max-width:360px){.ring{width:116px;height:116px}.ring .big{font-size:28px}.sum-top{gap:12px}}
 
 /* Motion: screens, cards, tabs */
-/* screen changes use the stack-and-deal card animation in the script (stackCards / gatherCards) */
-.tabs button[aria-selected="true"] svg{animation:tabPop .45s cubic-bezier(.3,1.7,.5,1)}
-@keyframes tabPop{0%{transform:scale(.7)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 .streak svg{animation:flick 2.4s ease-in-out infinite}
 .qa svg{transition:transform .15s cubic-bezier(.3,1.7,.5,1)}
 .qa:active svg{transform:scale(.82) rotate(-8deg)}
@@ -812,6 +813,7 @@ input[type="number"]{font-variant-numeric:tabular-nums}
   <section id="summary" class="summary" aria-live="polite"></section>
 
   <nav class="tabs" role="tablist">
+    <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
     <button type="button" role="tab" data-tab="food" aria-selected="true"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1.3-3.5 4-3.5 7.5 0 2 1.5 3 3.5 3"/></svg></span>Food</button>
     <button type="button" role="tab" data-tab="train" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h19"/><rect x="5" y="7" width="3" height="10" rx="1"/><rect x="16" y="7" width="3" height="10" rx="1"/><path d="M3 9.5v5M21 9.5v5"/></svg></span>Training</button>
     <button type="button" role="tab" data-tab="progress" aria-selected="false"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"/></svg></span>Progress</button>
@@ -1513,6 +1515,7 @@ function renderHeader(){
   $('streak').title=$('streak').ariaLabel=`${sk}-day logging streak`;
   $('nextDay').disabled = S.date>=t;
   $('fab').hidden = S.tab!=='food'&&S.tab!=='train'; $('fab').setAttribute('aria-label',S.tab==='train'?'Add exercise':'Log food');
+  $('tabPill').style.setProperty('--i',['food','train','progress','goals'].indexOf(S.tab));
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', String(b.dataset.tab===S.tab)));
   for(const p of ['food','train','progress','goals']) $('panel-'+p).hidden = p!==S.tab;
 }
@@ -2061,7 +2064,7 @@ function renderBackupNudge(){
   $('backupNudge').hidden=!show;
   if(show) $('backupNudgeText').textContent=since===null?`You have ${days} days logged and no backup yet. Save one so you can't lose them.`:`Your last backup was ${since} days ago. Save a fresh one.`;
 }
-$('backupNudgeGo').onclick=()=>{S.tab='goals';$('backupRow').open=true;renderHeader();setTimeout(()=>$('exportBtn').scrollIntoView({behavior:'smooth',block:'center'}),50)};
+$('backupNudgeGo').onclick=()=>{$('backupRow').open=true;goTab('goals');setTimeout(()=>$('exportBtn').scrollIntoView({behavior:'smooth',block:'center'}),480)};
 $('backupNudgeClose').onclick=()=>{try{sessionStorage.setItem('fuel-iron.nudge','hidden')}catch(e){} $('backupNudge').hidden=true};
 async function renderStorageInfo(){
   let persisted=false;
@@ -2133,73 +2136,57 @@ $('libMeals').addEventListener('click',e=>{
 });
 
 /* ---------- events ---------- */
-/* ---------- stack-and-deal screen transition ----------
-   Leaving: the visible cards gather into a pile under the top card.
-   Arriving: the cards start piled behind the top card (smaller, peeking out) and deal down into place. */
-let deckAnims=[];
-const PEEK=11, SHRINK=0.045, MAXDEPTH=4;
-const DECK_Z=9; // moving cards stay under the top bar (15), tab bar (20) and + button (21)
-// where the pile sits: at the first visible card, but never up behind the top bar when the screen is scrolled
-function pileTop(cards){return Math.max(cards[0].getBoundingClientRect().top, document.querySelector('.topbar').getBoundingClientRect().bottom+8)}
-function deckCards(list){
-  const vh=window.innerHeight;
-  return list.filter(el=>el&&!el.hidden&&el.offsetHeight>0).filter(el=>{const r=el.getBoundingClientRect();return r.top<vh+40&&r.bottom>-40}).slice(0,7);
+/* ---------- screen transition ----------
+   The new screen is in place from the first frame and glides in from the side of the tab you tapped, while the old one
+   drifts the other way and fades. Whole screens move as one layer each, with transform and opacity only. */
+const TABS=['food','train','progress','goals'], GLIDE='cubic-bezier(.22,.8,.2,1)';
+const tabScroll={}, isDay=t=>t==='food'||t==='train';
+let endGlide=null; // finishes the running transition at once, so a quick second tap is never ignored
+function glide(entering,leaving,dir){
+  const anims=[], move=(el,frames,o)=>{el.style.willChange='transform,opacity'; anims.push(el.animate(frames,{fill:'both',...o}))};
+  for(const {el} of leaving) move(el,[{transform:'translate3d(0,0,0)',opacity:1},{transform:`translate3d(${-20*dir}px,0,0)`,opacity:0}],{duration:90,easing:'linear'});
+  const delay=leaving.length?55:0; // the old screen is almost gone before the new one shows, so text never overlaps
+  for(const el of entering){
+    move(el,[{transform:`translate3d(${32*dir}px,0,0)`},{transform:'translate3d(0,0,0)'}],{duration:380,delay,easing:GLIDE});
+    move(el,[{opacity:0},{opacity:1}],{duration:170,delay,easing:'ease-out'});
+  }
+  const end=()=>{
+    if(endGlide!==end) return; endGlide=null; clearTimeout(timer);
+    for(const {done} of leaving) done();
+    anims.forEach(a=>a.cancel()); entering.forEach(el=>{el.style.willChange=''});
+  };
+  const timer=setTimeout(end,460); // always lands, even if the phone skipped frames
+  endGlide=end;
 }
-// a screen's cards: nested card lists (like the meal list) count card by card
-function screenCards(panel){return [...panel.children].flatMap(el=>el.classList.contains('panel')?[...el.children]:[el])}
-function finishDeck(){deckAnims.forEach(a=>{try{a.finish()}catch(e){}}); deckAnims=[]}
-function stackCards(cardsIn){
-  if(reduceMotion()) return;
-  const cards=deckCards(cardsIn); if(!cards.length||!cards[0].animate) return;
-  const top0=pileTop(cards);
-  cards.forEach((el,i)=>{
-    const d=Math.min(i,MAXDEPTH), dy=i===0?0:top0-el.getBoundingClientRect().top+d*PEEK, s=1-d*SHRINK, tilt=i?(i%2?-.7:.7):0;
-    el.style.position='relative'; el.style.zIndex=String(DECK_Z-i); el.style.willChange='transform';
-    // one continuous spring curve (a slight overshoot built into the easing) instead of joined segments
-    const a=el.animate([
-      {transform:`translate3d(0,${dy}px,0) scale(${s}) rotate(${tilt}deg)`},
-      {transform:'translate3d(0,0,0) scale(1) rotate(0deg)'}
-    ],{duration:i?560:360,delay:i?70+i*45:0,easing:i?'cubic-bezier(.3,1.12,.5,1)':'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
-    deckAnims.push(a);
-    const done=()=>{el.style.zIndex='';el.style.position='';el.style.willChange=''};
-    a.finished.then(done,done);
-  });
-  setTimeout(finishDeck,1600); // make sure every card lands, even if frames were skipped
+// hold an outgoing element exactly where it was on screen while the new screen takes its place in the page
+function pin(el,r,done){Object.assign(el.style,{position:'fixed',top:r.top+'px',left:r.left+'px',width:r.width+'px',margin:'0',pointerEvents:'none'}); return {el,done}}
+function unpin(el){for(const p of ['position','top','left','width','margin','pointerEvents','willChange']) el.style[p]=''}
+function goTab(to,{top=false}={}){
+  const from=S.tab; if(to===from) return;
+  if(endGlide) endGlide();
+  const motion=!reduceMotion()&&!!document.body.animate, sum=$('summary'), old=$('panel-'+from), y0=window.scrollY, both=isDay(from)&&isDay(to);
+  const oldR=old.getBoundingClientRect(), sumR=sum.getBoundingClientRect(), barH=document.querySelector('.topbar').offsetHeight;
+  const ghost=motion&&isDay(from)&&sumR.bottom>barH?sum.cloneNode(true):null;
+  tabScroll[from]=y0;
+  S.tab=to; try{localStorage.setItem('fuel-iron.tab',to)}catch(e){}
+  renderHeader(); if(to==='progress') renderProgress();
+  // Food and Training share the day summary: while it's in view on both, leave it and the page perfectly still
+  const lim=y0+oldR.top-barH, want=top?0:(tabScroll[to]||0), still=both&&y0<=lim&&want<=lim;
+  window.scrollTo(0,still?y0:want);
+  if(!motion) return;
+  const keepSum=both&&window.scrollY===y0, leaving=[], app=document.querySelector('.app');
+  old.hidden=false; leaving.push(pin(old,oldR,()=>{unpin(old); old.hidden=S.tab!==from}));
+  if(ghost&&!keepSum){ghost.removeAttribute('id'); ghost.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id')); ghost.setAttribute('aria-hidden','true'); app.appendChild(ghost); leaving.push(pin(ghost,sumR,()=>ghost.remove()))}
+  const entering=[$('panel-'+to)]; if(isDay(to)&&!keepSum) entering.push(sum);
+  if(isDay(from)!==isDay(to)) entering.push(...(isDay(to)?[$('brand'),document.querySelector('.datenav')]:[$('screenTitle')]));
+  else if(!both) entering.push($('screenTitle'));
+  glide(entering,leaving,Math.sign(TABS.indexOf(to)-TABS.indexOf(from)));
 }
-function gatherCards(cardsIn){
-  return new Promise(res=>{
-    if(reduceMotion()) return res([]);
-    const cards=deckCards(cardsIn); if(!cards.length||!cards[0].animate) return res([]);
-    const top0=pileTop(cards), anims=[];
-    cards.forEach((el,i)=>{
-      const d=Math.min(i,MAXDEPTH);
-      el.style.position='relative'; el.style.zIndex=String(DECK_Z-i); el.style.willChange='transform,opacity';
-      anims.push(el.animate([{transform:'translate3d(0,0,0) scale(1)',opacity:1},{transform:`translate3d(0,${i?top0-el.getBoundingClientRect().top+d*PEEK:0}px,0) scale(${(1-d*SHRINK)*(i?1:.97)})`,opacity:i>MAXDEPTH?0:1}],
-        {duration:210,easing:'cubic-bezier(.55,0,.7,.3)',fill:'forwards'}));
-    });
-    setTimeout(()=>res({anims,cards}),215);
-  });
-}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden) finishDeck()});
-
-// tab bar: each screen keeps its own scroll position; cards stack away and deal in
-const tabScroll={}; let switching=false;
-const isDay=t=>t==='food'||t==='train';
-document.querySelector('.tabs').addEventListener('click',async e=>{
-  const b=e.target.closest('button[data-tab]'); if(!b||switching) return;
-  if(b.dataset.tab===S.tab){window.scrollTo({top:0,behavior:'smooth'});return} // tapping the current tab scrolls to top, like iOS
-  switching=true; finishDeck();
-  const from=S.tab, to=b.dataset.tab, oldPanel=$('panel-'+from);
-  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',String(x===b))); // highlight the tab straight away
-  const leaving=(isDay(from)&&!isDay(to)?[$('summary')]:[]).concat(screenCards(oldPanel));
-  const out=await gatherCards(leaving);
-  tabScroll[from]=window.scrollY;
-  S.tab=to; try{localStorage.setItem('fuel-iron.tab',S.tab)}catch(err){}
-  renderHeader(); if(S.tab==='progress') renderProgress();
-  if(out&&out.anims){out.anims.forEach(a=>a.cancel()); out.cards.forEach(el=>{el.style.zIndex='';el.style.position='';el.style.willChange=''})}
-  window.scrollTo(0,tabScroll[to]||0);
-  stackCards((!isDay(from)&&isDay(to)?[$('summary')]:[]).concat(screenCards($('panel-'+to))));
-  switching=false;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&endGlide) endGlide()});
+document.querySelector('.tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-tab]'); if(!b) return;
+  if(b.dataset.tab===S.tab) window.scrollTo({top:0,behavior:'smooth'}); // tapping the current tab scrolls to top, like iOS
+  else goTab(b.dataset.tab);
 });
 window.addEventListener('scroll',()=>{document.querySelector('.topbar').classList.toggle('scrolled',window.scrollY>4)},{passive:true});
 function gotoDate(d){S.date=d; if(S.editingFood) resetFoodForm(); render()}
@@ -2580,7 +2567,7 @@ $('routineForm').addEventListener('submit',e=>{
 
 // Progress
 $('panel-progress').addEventListener('change',e=>{if(e.target.id==='progEx'){S.progEx=e.target.value;renderProgress()}});
-$('panel-progress').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b){S.tab='food';gotoDate(b.dataset.goto);window.scrollTo({top:0})}});
+$('panel-progress').addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b){gotoDate(b.dataset.goto);goTab('food',{top:true})}});
 let rz; window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(S.tab==='progress'&&document.activeElement.id!=='progEx')renderProgress()},150)});
 
 // Goals
@@ -3515,7 +3502,6 @@ $('profileEdit').addEventListener('click',openOnboarding);
   save();
   hydrateIcons();
   render();
-  stackCards([$('summary'),...screenCards($('panel-'+S.tab))]); // deal the first screen in on launch
   setTimeout(()=>loadIndex().then(renderUsdaSettings).catch(()=>{}),1200); // have the food index ready before the first search
   renderSnap(); renderAiSettings(); renderUsdaSettings(); renderStorageInfo(); cleanPhotos();
   if(loadError) notice("Your saved log couldn't be read on this phone. If you have a backup, restore it from Goals → Backup.");
