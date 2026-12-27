@@ -20,3 +20,5 @@ Open the address above in Safari, tap **Share**, then **Add to Home Screen**.
 ## Updating
 
 Edit the files and push. After changing app files, bump `VERSION` in `sw.js` so phones pick up the new version (it arrives the next time the app is opened).
+
+The lifter photo (`lifter.jpg`) is "Man Holding Barbell" by Anush Gorak on Pexels (https://www.pexels.com/photo/man-holding-barbell-1431282/), used under the Pexels License.
