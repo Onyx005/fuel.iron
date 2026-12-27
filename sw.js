@@ -1,9 +1,9 @@
 // Fuel & Iron service worker: serves the app from cache so it opens offline,
 // and refreshes the cache in the background when there's a connection.
 // Bump VERSION when you change the app's files.
-const VERSION = 'fuel-iron-v23';
+const VERSION = 'fuel-iron-v24';
 const FONTS = 'fuel-iron-fonts';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './lifter.jpg', './foods-usda.json', './foods-dishes.json', './foods-se.json', './products-se.txt'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './curl.webp', './squat.webp', './parts.webp', './body.json', './foods-usda.json', './foods-dishes.json', './foods-se.json', './products-se.txt'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
