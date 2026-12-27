@@ -582,10 +582,6 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 .fig figcaption{font-size:12px;font-weight:600;color:var(--muted)}
 .body-map{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .bd{fill:var(--body-base)}
-.mu{fill:var(--body-mu);stroke:var(--surface);stroke-width:1.1;stroke-linejoin:round;cursor:pointer;transition:fill .35s ease}
-.mu.main{fill:var(--hit)}
-.mu.assist{fill:var(--hit-soft)}
-.mu.pick{stroke:var(--ink);stroke-width:1.8}
 .map-key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;color:var(--muted)}
 .map-key span{display:inline-flex;align-items:center;gap:6px}
 .map-key i{width:11px;height:11px;border-radius:4px;background:var(--body-mu)}
@@ -744,8 +740,6 @@ input[type="number"]{font-variant-numeric:tabular-nums}
 .lost .milestone.warn{background:var(--surface);color:var(--bad)}
 .milestone{max-width:100%;border-radius:18px}
 .wk-hero{position:relative}
-.body-map.light .mu.main,.body-map.light .mu.assist{animation:muOn .5s calc(.5s + var(--n,0)*.09s) cubic-bezier(.2,.8,.3,1) both}
-@keyframes muOn{0%{fill:var(--body-mu)}45%{fill:#FFF3D0}}
 .limit{display:grid;gap:4px;border-radius:14px;padding:13px 14px;background:var(--warn-soft);color:var(--ink)}
 .limit b{font:800 17px var(--display);color:var(--warn)}
 .limit p{margin:0;font-size:15px}
@@ -1329,29 +1323,13 @@ body::before{display:none}
 .scene{overflow:visible;clip-path:inset(-60px 0 0)}
 .flank{top:38%;text-shadow:none;color:#C0C8DC}
 .scene.rep .breath{animation:none}
-.ppic{display:block;flex:none;width:46px;height:46px;border-radius:15px;background:url(parts.webp) calc(var(--i)*100%/6) 0/700% 100% no-repeat,radial-gradient(circle at 50% 40%,rgba(52,92,230,.42),rgba(52,92,230,.1))}
+.ppic{display:block;flex:none;width:46px;height:46px;border-radius:15px}
 .ex-head .ppic{width:58px;height:58px;border-radius:18px}
 .ex-item{min-height:64px}
 .train-empty{margin-top:16px;padding:18px;overflow:hidden;position:relative}
-.train-empty .sq{display:block;width:100%;max-width:400px;justify-self:center;height:auto;margin:2px 0 4px}
 .train-empty.has{background:radial-gradient(70% 60% at 50% 36%,rgba(52,92,230,.36),transparent 78%),rgba(255,255,255,.05)}
-.bmf{position:relative;width:100%;aspect-ratio:500/1100}.bmf .base{inset:0;width:100%}
-.bmf .assist{opacity:.42}.bmf .mu.none{opacity:0}
-.bmf.picked .mu{opacity:.22}.bmf.picked .mu.pick{opacity:1}.bmf.picked .mu.none.pick{opacity:.55;filter:grayscale(1) brightness(1.5)}
-.body-map .fig .bmf{max-width:172px;margin:0 auto}
-.body-map.light .bmf .mu{animation:muGlow .6s calc(.45s + var(--n,0)*.1s) ease-out both}
 @keyframes muGlow{0%{opacity:0;filter:brightness(2.4)}60%{filter:brightness(1.5)}}
 .map-key i.main{background:#3D70FF}.map-key i.assist{background:rgba(70,112,240,.45)}
-.bm-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:16px;background:rgba(0,0,0,.25)}
-.bm-seg button{height:38px;border:0;border-radius:12px;background:none;color:var(--muted);font:700 15px var(--body);cursor:pointer}
-.bm-seg button[aria-pressed="true"]{background:rgba(255,255,255,.14);color:var(--ink)}
-.bm-chart{position:relative;aspect-ratio:358/440;margin-inline:-10px;background:radial-gradient(46% 42% at 50% 36%,rgba(52,92,230,.3),transparent)}
-.bm-chart .bmf{position:absolute;left:24.02%;top:3.5%;width:51.96%;cursor:pointer}
-.bm-chart svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.bm-chart path{fill:none;stroke:#6F95FF;stroke-width:1.4}.bm-chart path.assist{stroke:rgba(255,255,255,.4)}.bm-chart circle{fill:#fff;stroke:#6F95FF;stroke-width:1.6}.bm-chart circle.assist{stroke:rgba(255,255,255,.5);fill:#141B31}
-.bm-l{position:absolute;width:23.5%;transform:translateY(-50%);border:0;background:none;padding:6px 0;color:var(--ink);cursor:pointer;display:grid;line-height:1.1;font-family:var(--body)}
-.bm-l.l{left:0;text-align:right}.bm-l.r{right:0;text-align:left}
-.bm-l b{font-size:14px;font-weight:750}.bm-l small{font-size:13px;color:var(--muted);margin-top:2px}.bm-l.main b{color:#9DB8FF}.bm-l.on b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .prof-av .av-ph{padding:0;background:radial-gradient(circle at 50% 40%,rgba(52,92,230,.7),#0F1730)}.av-ph i{position:absolute;inset:0;background:url(curl.webp) -36px 2px/888px auto no-repeat}
 .av-edit{border-color:#0E1429}
 #wkBody .wk-hero{background:none;margin-top:0}
@@ -1409,6 +1387,33 @@ body{background:none}
 .h-line .rec{color:var(--good)}
 .glow,.scene.proud .glow,.scene.strain .glow{background:radial-gradient(44% 47% at 50% 50%,var(--g),transparent)}
 .lift{position:relative;z-index:1}.fists{z-index:2;pointer-events:none}.onbar,.flank{z-index:3}
+
+/* muscle map */
+.mapsvg{display:block;width:100%;height:auto;overflow:hidden}
+.mapsvg path,#map-front path,#map-back path{stroke:#F2F5FC;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
+.bd,.mz{fill:#5A6074}.bare{fill:#0D1222}.ol{fill:none}
+.mz.main{fill:#3D70FF}.mz.assist{fill:#2B4698}
+.mz[data-m]{cursor:pointer;transition:fill .25s}.mz.pick{stroke:#fff;stroke-width:6.5}.mz.pick:not(.main):not(.assist){fill:#8790AA}
+.body-map{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-inline:-6px;padding:12px 4px 8px;border-radius:18px;background:#0D1222}
+.body-map .fig{margin:0}.body-map .fig .mapsvg{max-width:210px;margin:0 auto}
+.body-map .fig figcaption{text-align:center;font-size:13px;margin-top:4px}
+.report .body-map{background:none}.report .bare{fill:#10162A}.report .fig .mapsvg{max-width:130px}
+.body-map.light .mz.main,.body-map.light .mz.assist{animation:mzOn .55s calc(.4s + var(--n,0)*.1s) ease-out both}
+@keyframes mzOn{0%{fill:#5A6074}45%{fill:#DCE6FF}}
+.map-key i{background:#5A6074}.map-key i.main{background:#3D70FF}.map-key i.assist{background:#2B4698}
+.mz-rows{display:grid;gap:4px;margin-top:4px}
+.mz-row{display:grid;grid-template-columns:minmax(0,1fr) 34% 58px;gap:12px;align-items:center;min-height:44px;padding:0 10px;margin-inline:-10px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.mz-row b{font-weight:700;font-size:16px}.mz-row i{height:8px;border-radius:5px;background:linear-gradient(#3D70FF,#3D70FF) 0 0/var(--w) 100% no-repeat rgba(255,255,255,.12)}
+.mz-row span{text-align:right;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mz-row.on,.mz-also button.on{background:rgba(255,255,255,.1)}
+.mz-also{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
+.mz-also span{width:100%}.mz-also button{border:0;border-radius:12px;padding:9px 12px;background:rgba(255,255,255,.06);color:#D5DDF0;font:600 14px var(--body);cursor:pointer}
+.ppic{background:#0D1222;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.ppic .mapsvg{height:100%}.ppic .mapsvg path{stroke-width:4.5}
+.train-empty .scene{width:calc(100% + 36px);margin:-10px -18px 4px;max-width:none}
+/* mascot portrait where there is no photo */
+.prof-av .av-ph .mug,.rp-face .mug{position:absolute;inset:-6% auto auto -112%;width:324%;height:auto;max-width:none;border-radius:0;background:none}
+.rp-face{position:relative}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -1550,12 +1555,12 @@ body{background:none}
           </div>
         </details>
         <details class="srow" id="figRow">
-          <summary><i class="hi sm c-accent" data-icon="user"></i><span class="srow-t"><b>Your figure</b><small id="figInfo"></small></span><i class="chev" data-icon="chevron"></i></summary>
+          <summary><i class="hi sm c-accent" data-icon="user"></i><span class="srow-t"><b>Your mascot</b><small id="figInfo"></small></span><i class="chev" data-icon="chevron"></i></summary>
           <div class="srow-body">
             <div class="fig-prev" id="figPrev"></div>
-            <p class="hint">Use your own picture as the figure that holds the bar. Best is a full body standing upright, seen from the front, arms at the sides, on a plain light background. The background is cut away for you and the muscles you train light up on it.</p>
+            <p class="hint">Pick the mascot that holds your bar. Best is a full body standing upright, seen from the front, arms at the sides, on a plain light background. The background is cut away for you and the muscles you train light up on it.</p>
             <p class="ob-err" id="figMsg" role="status"></p>
-            <div class="btns"><label class="btn primary" for="figFile" style="display:inline-flex;align-items:center">Choose a picture</label><button type="button" class="btn" id="figRemove" hidden>Use the built-in figure</button><input type="file" id="figFile" accept="image/*" hidden></div>
+            <div class="btns"><label class="btn primary" for="figFile" style="display:inline-flex;align-items:center">Choose a picture</label><button type="button" class="btn" id="figRemove" hidden>Use the built-in fighter</button><input type="file" id="figFile" accept="image/*" hidden></div>
             <p class="hint">The picture stays on this phone. It isn't uploaded and isn't part of backups, so choose it again on a new phone.</p>
           </div>
         </details>
@@ -1824,7 +1829,7 @@ function foodPic(name,cls){const [bg,d]=FOOD_ART[artOf(name)]; return `<span cla
 
 /* ---------- the figure ----------
    Pictures rendered from a real 3D anatomy model (human-muscle-rig, CC BY 4.0, see the credit in Goals). curl.webp holds the
-   24 steps of a barbell curl; body.json holds the front and back body with every muscle as its own cut-out. */
+   24 steps of a barbell curl; body.json holds his muscles as cut-outs that light up. */
 let FIG=null; // body.json once it has loaded
 const CURL=[[0.891,0.0315,0.9685],[0.8763,0.0272,0.9728],[0.859,0.0231,0.9769],[0.8393,0.0193,0.9807],[0.8173,0.0159,0.9841],[0.7932,0.0127,0.9873],[0.7673,0.01,0.99],[0.7398,0.0078,0.9922],[0.7111,0.006,0.994],[0.6815,0.0047,0.9953],[0.6513,0.0039,0.9961],[0.6209,0.0036,0.9964],[0.5908,0.0038,0.9962],[0.5612,0.0045,0.9955],[0.5325,0.0057,0.9943],[0.505,0.0074,0.9926],[0.4792,0.0095,0.9905],[0.4552,0.012,0.988],[0.4333,0.0148,0.9852],[0.4096,0.0187,0.9813],[0.392,0.0222,0.9778],[0.3769,0.0259,0.9741],[0.3645,0.0298,0.9702],[0.3548,0.0338,0.9662]]; // per step: height of the bar, left and right end of it
 const FW=216, FX=87, FH=246.3; // where he stands in the 390 wide scene
@@ -1856,9 +1861,10 @@ function barScene({plates=[],bend=0,work=null}={}){
   const H=OWN?OWN.hero:FIG&&FIG.hero, lits=work&&H?Object.keys(work).filter(id=>H.parts[id]).map(id=>cut(H.parts[id],work[id].role)).join(''):'', xl=FX+F[1]*FW, xr=FX+F[2]*FW;
   return `<span class="glow"></span>${OWN?`<span class="own"><img src="${H.base}" alt=""><span class="lits">${lits}</span></span>`:`<span class="curl"><span class="lits">${lits}</span></span>`}<svg class="lift" viewBox="0 0 390 276" aria-hidden="true">${OWN?`<rect x="${xl}" y="${y-4}" width="${xr-xl}" height="8" fill="url(#steelB)" stroke="#07080e" stroke-width="1.8"/>`:''}<g class="bm" transform="translate(${FX+F[1]*FW} ${y}) scale(-1 1)">${side(true)}</g><g class="bm" transform="translate(${FX+F[2]*FW} ${y})">${side(false)}</g></svg>${OWN?`<img class="fists" src="${H.fists}" alt="">`:''}`;
 }
-// small picture of the body part an exercise trains
-const PART_OF={chest:0,lats:1,upperBack:1,traps:1,lowerBack:1,quads:2,hamstrings:2,glutes:2,adductors:2,calves:2,frontDelts:3,sideDelts:3,rearDelts:3,biceps:4,triceps:4,forearms:4,abs:5,obliques:5};
-function partPic(name,kind){let i=6; if(kind!=='cardio'){const g=EX_LIB.findIndex(([,,l])=>l.some(n=>key(n)===key(name))), m=musclesOf(name); i=g>=0?g:m&&m.p.length?PART_OF[m.p[0]]:6} return `<span class="ppic" style="--i:${i}"></span>`}
+// small crop of the muscle map with this exercise's muscles lit
+const PART_BOX={chest:['front','-150 158 300 300'],frontDelts:['front','-160 140 300 300'],sideDelts:['front','-160 140 300 300'],rearDelts:['back','-155 145 300 300'],traps:['back','-150 130 300 300'],lats:['back','-150 165 300 300'],upperBack:['back','-150 150 300 300'],lowerBack:['back','-140 230 280 280'],
+  biceps:['front','40 215 220 220'],triceps:['back','40 212 220 220'],forearms:['front','60 270 220 220'],abs:['front','-125 230 250 250'],obliques:['front','-125 230 250 250'],quads:['front','-140 390 280 280'],adductors:['front','-140 390 280 280'],glutes:['back','-140 350 280 280'],hamstrings:['back','-140 420 280 280'],calves:['back','-130 610 260 260']};
+function partPic(name,kind){const m=musclesOf(name), work={}; if(m){m.s.forEach(id=>work[id]={role:'assist'}); m.p.forEach(id=>work[id]={role:'main'})} const b=m&&m.p.length&&kind!=='cardio'?PART_BOX[m.p[0]]:null; return `<span class="ppic">${mapSvg(b?b[0]:'front',work,{box:b?b[1]:'-440 20 880 880'})}</span>`}
 function emptyState(icon,color,text){return `<div class="empty-ill">${badge(icon,color)}<p class="empty">${text}</p></div>`}
 function getDay(date){return S.days[date] || {date, foods:[], workouts:[]}}
 function foodTotals(foods){
@@ -2450,7 +2456,7 @@ function renderTrainLog(){
   const d=getDay(S.date);
   $('routineForm').hidden = !d.workouts.length;
   if(!d.workouts.length){
-    el.innerHTML=`<div class="train-empty has"><img class="sq" src="squat.webp" width="946" height="672" alt="A figure squatting with a barbell, thighs and glutes lit up"><h2>${S.date===today()?'Bar\'s empty.':'No workout'}</h2><p>${S.date===today()?'Add your first exercise, or rest today and come back stronger.':'Nothing was logged on this day. You can still add it.'}</p>
+    el.innerHTML=`<div class="train-empty has"><div class="scene"><span class="breath">${barScene()}</span></div><h2>${S.date===today()?'Bar\'s empty.':'No workout'}</h2><p>${S.date===today()?'Add your first exercise, or rest today and come back stronger.':'Nothing was logged on this day. You can still add it.'}</p>
       <button type="button" class="btn primary" data-open-ex>${ico('plus')} Add exercise</button>
       ${S.routines.length?`<div class="rt-quick"><span class="hint">Or start a routine</span><div class="chips">${S.routines.map(r=>`<button type="button" class="chip-btn" data-routine="${esc(r.id)}">${ico('repeat')} ${esc(r.name)}</button>`).join('')}</div></div>`:''}</div>`;
     return;
@@ -2529,31 +2535,81 @@ function muscleWork(ws){
   }
   return out;
 }
-function bodyFig(view,work,pick){
-  const V=figOf(view); if(!V) return '<div class="bmf"></div>';
-  return `<div class="bmf${pick&&V.parts[pick]?' picked':''}" data-view="${view}"><img class="base" alt="" src="${V.base}">${Object.keys(work).concat(pick&&!work[pick]?[pick]:[]).filter(id=>V.parts[id]).map((id,i)=>cut(V.parts[id],`mu ${work[id]?work[id].role:'none'}${pick===id?' pick':''}`,id).replace('style="',`style="--n:${i};`)).join('')}</div>`;
+/* ---------- muscle map ----------
+   Our own line drawing, front and back. Points are given for one half, measured from the middle line, and mirrored.
+   Points run in a smooth curve, | is a corner; a shape that starts on the middle line stays open there. [muscle, shape]; no name = just body. */
+const MAP_FRONT=[
+  ['','0,145 17,138 30,126 | 30,158 30,176 18,185 | 0,187',1],
+  ['traps','31,155 46,166 72,180 | 58,181 44,186 | 34,184 31,172 31,155'],
+  ['sideDelts','72,180 93,184 112,198 123,220 131,248 | 125,245 117,243 | 105,218 90,196 72,180'],
+  ['frontDelts','44,186 58,181 72,180 | 90,196 105,218 117,243 | 105,240 | 84,220 64,198 44,186'],
+  ['chest','2,198 | 11,186 27,183 44,186 64,198 84,220 105,240 | 90,250 73,265 51,273 28,269 10,258 2,243 | 2,198'],
+  ['triceps','133,249 148,267 159,289 165,303 | 159,304 | 157,292 147,270 133,249'],
+  ['biceps','131,248 118,243 105,240 93,247 88,262 91,280 106,299 121,316 134,326 147,327 156,316 157,298 146,270 131,248'],
+  ['forearms','165,303 184,325 197,352 207,380 216,404 | 210,413 202,417 196,414 | 188,402 172,389 156,374 142,352 134,336 126,322 | 136,329 148,329 157,318 160,304 | 165,303'],
+  ['','216,404 224,428 235,448 238,470 234,488 228,491 | 226,476 222,460 214,449 | 214,461 208,467 202,461 201,443 196,428 196,414 | 202,417 210,413 216,404'],
+  ['lats','88,251 74,267 55,283 42,297 | 57,307 77,327 | 85,308 91,282 88,265 88,251'],
+  ['obliques','42,297 40,312 44,345 42,372 47,392 60,400 73,401 | 71,380 68,356 70,339 77,327 | 57,307 42,297'],
+  ['abs','3,272 | 19,267 35,273 39,285 36,297 | 18,300 3,299 | 3,272'],
+  ['abs','3,304 | 19,304 36,302 | 37,318 35,333 | 18,336 3,335 | 3,304'],
+  ['abs','3,340 | 18,341 34,338 | 34,354 32,369 | 16,373 3,372 | 3,340'],
+  ['abs','3,377 | 16,378 31,375 | 28,398 17,424 3,444 | 3,377'],
+  ['','0,452 | 18,436 33,400 | 47,393 73,402 | 54,406 37,421 22,450 9,484 0,488',1],
+  ['adductors','28,440 19,464 9,485 2,493 | 2,516 8,545 17,572 | 27,540 32,494 28,440'],
+  ['quads','73,402 83,438 91,482 94,540 90,592 83,621 | 76,618 72,604 | 75,560 74,500 68,440 73,402'],
+  ['quads','71,403 53,407 38,421 29,438 | 34,492 32,532 40,578 51,602 62,604 70,590 73,545 72,495 66,440 71,403'],
+  ['quads','30,534 19,574 24,600 29,622 39,641 50,645 60,634 65,611 | 51,606 38,580 30,534'],
+  ['','84,624 87,642 85,660 72,672 60,677 45,668 | 34,646 30,626 | 40,644 50,648 62,636 68,612 | 76,622 84,624',1],
+  ['calves','87,662 96,690 98,720 94,760 90,796 | 85,762 82,712 87,662'],
+  ['calves','44,672 42,692 40,722 46,742 55,774 | 61,742 58,702 44,672'],
+  ['','83,668 70,677 58,679 48,674 | 61,702 64,742 58,778 60,806 59,826 60,842 60,858 | 74,868 86,880 98,889 112,888 124,880 125,870 106,852 92,828 90,800 | 82,762 79,712 83,668']
+];
+const MAP_BACK=[
+  ['','0,123 10,125 22,131 28,122 | 31,120 30,158 40,165 | 22,163 0,163',1],
+  ['traps','0,165 22,165 40,166 58,172 74,180 | 60,183 48,194 | 40,199 20,196 0,195'],
+  ['traps','0,295 6,291 12,280 21,261 34,229 48,197 | 40,201 20,198 0,197'],
+  ['sideDelts','74,180 93,183 112,196 126,214 133,238 | 122,216 101,197 74,180'],
+  ['rearDelts','74,180 101,197 122,216 133,238 | 122,233 98,230 | 74,213 49,195 | 60,184 74,180'],
+  ['upperBack','49,198 36,229 23,259 | 50,263 78,259 97,250 | 97,232 | 74,216 49,198'],
+  ['triceps','133,239 149,258 161,286 168,302 | 160,308 152,303 | 141,278 128,254 119,234 | 126,235 133,239'],
+  ['triceps','117,234 99,232 | 98,250 96,271 | 107,285 119,304 133,320 142,325 150,304 | 139,280 126,255 117,234'],
+  ['forearms','168,302 186,321 203,346 215,380 224,412 | 218,420 209,424 204,421 | 194,406 171,383 153,352 135,325 | 144,328 150,318 154,307 161,310 | 168,302'],
+  ['','224,412 229,430 236,455 237,468 231,484 221,494 214,496 | 220,480 218,464 210,457 | 208,470 202,472 199,464 201,444 198,430 204,421 | 209,424 218,420 224,412'],
+  ['lats','22,262 50,266 78,262 97,253 | 94,273 84,304 74,326 71,347 | 55,339 34,346 | 22,325 14,302 13,282 22,262'],
+  ['obliques','71,350 71,370 73,394 77,411 | 62,400 48,393 40,392 | 36,384 38,366 35,349 | 55,342 71,350'],
+  ['lowerBack','0,298 8,294 12,286 | 13,304 21,327 33,349 37,366 35,384 38,392 | 24,391 9,398 0,410'],
+  ['glutes','2,414 9,400 28,393 46,395 58,403 67,427 71,455 66,478 50,489 25,492 7,489 2,480 | 2,414'],
+  ['','61,404 77,413 80,440 88,468 93,496 | 80,492 69,480 73,456 69,427 61,404'],
+  ['hamstrings','93,498 95,546 92,590 86,622 78,638 70,632 62,612 | 55,560 53,520 54,492 | 70,484 81,494 93,498'],
+  ['hamstrings','51,492 50,520 52,562 58,614 56,640 46,649 36,640 28,610 18,565 7,522 2,495 | 24,495 51,492'],
+  ['','87,624 90,655 95,670 | 84,677 73,687 60,682 48,691 | 47,664 34,646 30,624 | 38,644 47,652 58,642 61,618 | 70,636 79,641 87,624',1],
+  ['calves','96,672 105,704 106,730 102,752 92,762 82,755 75,738 | 73,712 75,690 85,680 96,672'],
+  ['calves','48,694 44,720 43,745 50,759 60,764 68,755 72,738 | 71,712 71,690 60,685 48,694'],
+  ['','103,756 98,782 97,815 101,842 114,856 128,864 129,874 112,878 98,887 85,890 72,886 68,874 69,840 68,815 60,785 52,764 | 60,768 70,758 74,744 | 82,760 92,766 103,756',1]
+];
+const MAP_LINES={front:['0,30 22,33 37,50 39,86 | 43,92 41,109 33,116 | 30,126 17,138 0,145','38,86 35,66 26,55 12,58 0,57'],back:['0,30 24,34 40,55 42,77 38,92 35,112 | 28,122 22,131 10,125 0,123','39,90 44,97 41,112 34,116']};
+function mapPath(s,m){ // smooth curve through the points, mirrored when m is -1
+  let d='', last=null; for(const seg of s.split('|')){const p=seg.trim().split(' ').map(q=>q.split(',').map(Number)).map(([x,y])=>[x*m,y]); if(last&&(p[0][0]!==last[0]||p[0][1]!==last[1])) p.unshift(last); if(!last) d=`M${p[0]}`;
+    for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c, f=v=>+v.toFixed(1); d+=`C${f(b[0]+(c[0]-a[0])/6)} ${f(b[1]+(c[1]-a[1])/6)} ${f(c[0]-(e[0]-b[0])/6)} ${f(c[1]-(e[1]-b[1])/6)} ${c[0]} ${c[1]}`} last=p[p.length-1]}
+  return d;
 }
-function bodyLabel(work){const names=r=>Object.keys(work).filter(id=>work[id].role===r).map(id=>MUSCLES[id].toLowerCase()).join(', '); return `Body map. Main muscles: ${names('main')||'none'}. Assisting: ${names('assist')||'none'}.`}
-const MAP_KEY='<div class="map-key"><span><i class="main"></i>Main muscle</span><span><i class="assist"></i>Assisting</span></div>';
-function bodyMap(work,pick,light){ // front and back side by side
-  return `<div class="body-map${light?' light':''}" role="img" aria-label="${esc(bodyLabel(work))}">${['front','back'].map(v=>`<figure class="fig">${bodyFig(v,work,pick)}<figcaption>${v==='front'?'Front':'Back'}</figcaption></figure>`).join('')}</div>${MAP_KEY}`;
+const MAP={}; for(const [v,list] of [['front',MAP_FRONT],['back',MAP_BACK]]){const by={}, body=[]; for(const [id,s,bare] of list){const z=s.startsWith('0,')?'':'Z', d=mapPath(s,1)+z+mapPath(s,-1)+z; if(id) by[id]=(by[id]||'')+d; else body.push(`<path class="${bare?'bare':'bd'}" d="${d}"/>`)} MAP[v]={by,body:body.join('')+MAP_LINES[v].map(s=>`<path class="ol" d="${mapPath(s,1)}${mapPath(s,-1)}"/>`).join('')}}
+// the plain body once in the page; every map then only draws the muscles that differ
+document.querySelector('svg defs').insertAdjacentHTML('beforeend',Object.entries(MAP).map(([v,m])=>`<g id="map-${v}">${m.body}${Object.values(m.by).map(d=>`<path class="mz" d="${d}"/>`).join('')}</g>`).join(''));
+function mapSvg(view,work,{pick=null,box='-246 20 492 880',tap=false}={}){
+  const by=MAP[view].by, ids=tap?Object.keys(by):Object.keys(by).filter(id=>work[id]), order=ids.sort((a,b)=>((work[a]||0)&&1)-((work[b]||0)&&1));
+  return `<svg class="mapsvg" viewBox="${box}" aria-hidden="true"><use href="#map-${view}"/>${order.map((id,i)=>`<path class="mz ${work[id]?work[id].role:''}${pick===id?' pick':''}" style="--n:${i}" ${tap?`data-m="${id}" `:''}d="${by[id]}"/>`).join('')}</svg>`;
 }
-function bodyChart(work,pick){ // one big figure with a label and a line for every muscle
-  const count=v=>figOf(v)?Object.keys(work).filter(id=>figOf(v).parts[id]).reduce((n,id)=>n+(work[id].role==='main'?3:1),0):0, view=S.bodyView||(count('back')>count('front')?'back':'front');
-  const seg=`<div class="bm-seg" role="group" aria-label="Side of the body">${['front','back'].map(v=>`<button type="button" data-bv="${v}" aria-pressed="${v===view}">${v==='front'?'Front':'Back'}</button>`).join('')}</div>`;
-  if(!figOf(view)) return seg+'<div class="bm-chart"></div>';
-  const W=358,H=440,fw=186,fh=fw*2.2,fx=(W-fw)/2,fy=(H-fh)/2, P=figOf(view).parts, side={l:[],r:[]};
-  const list=Object.keys(work).filter(id=>P[id]).sort((a,b)=>(work[b].role==='main')-(work[a].role==='main')).slice(0,12).sort((a,b)=>(P[a].l||P[a].r)[1]-(P[b].l||P[b].r)[1]);
-  for(const id of list){const s=P[id].l&&(side.l.length<=side.r.length||!P[id].r)?'l':'r', c=P[id][s]; side[s].push({id,x:fx+c[0]*fw,cy:fy+c[1]*fh,y:fy+c[1]*fh})}
-  const gap=46; for(const a of [side.l,side.r]){for(let i=1;i<a.length;i++) a[i].y=Math.max(a[i].y,a[i-1].y+gap); let max=H-24; for(let i=a.length-1;i>=0;i--){a[i].y=Math.min(a[i].y,max); max=a[i].y-gap}}
-  const amt=o=>{const n=o.ex.reduce((t,e)=>t+(e.n||0),0), m=o.ex.reduce((t,e)=>t+(e.min||0),0); return n?plural(n,'set'):m?`${fmt(m)} min`:o.role==='main'?'main':'assisting'};
-  const lab=(o,s)=>`<button type="button" class="bm-l ${s} ${work[o.id].role}${pick===o.id?' on':''}" data-m="${o.id}" style="top:${(o.y/H*100).toFixed(2)}%"><b>${MUSCLES[o.id]}</b><small>${amt(work[o.id])}</small></button>`;
-  const line=(o,s)=>{const x0=s==='l'?84:W-84; return `<path class="${work[o.id].role}" d="M${x0} ${o.y.toFixed(1)}L${(s==='l'?x0+12:x0-12)} ${o.y.toFixed(1)}L${o.x.toFixed(1)} ${o.cy.toFixed(1)}"/><circle class="${work[o.id].role}" cx="${o.x.toFixed(1)}" cy="${o.cy.toFixed(1)}" r="2.6"/>`};
-  return `${seg}<div class="bm-chart" role="group" aria-label="${esc(bodyLabel(work))}">${bodyFig(view,work,pick)}<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${side.l.map(o=>line(o,'l')).join('')}${side.r.map(o=>line(o,'r')).join('')}</svg>${side.l.map(o=>lab(o,'l')).join('')}${side.r.map(o=>lab(o,'r')).join('')}</div>`;
+function bodyLabel(work){const names=r=>Object.keys(work).filter(id=>work[id].role===r).map(id=>MUSCLES[id].toLowerCase()).join(', '); return `Muscle map. Main muscles: ${names('main')||'none'}. Assisting: ${names('assist')||'none'}.`}
+function bodyMap(work,pick,light,tap){
+  return `<div class="body-map${light?' light':''}" role="img" aria-label="${esc(bodyLabel(work))}">${['front','back'].map(v=>`<figure class="fig">${mapSvg(v,work,{pick,tap})}<figcaption>${v==='front'?'Front':'Back'}</figcaption></figure>`).join('')}</div>
+    <div class="map-key"><span><i class="main"></i>Main muscle</span><span><i class="assist"></i>Assisting</span><span><i></i>Not worked</span></div>`;
 }
-function muscleAt(fig,cx,cy){ // which muscle is under a finger
-  const V=figOf(fig.dataset.view); if(!V) return null; if(!V.grid) V.grid=V.hit.replace(/(.)(\d+);/g,(s,c,n)=>c.repeat(+n)); const b=fig.getBoundingClientRect(), x=Math.floor((cx-b.left)/b.width*100), y=Math.floor((cy-b.top)/b.height*220);
-  for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,3],[0,-3]]){const c=V.grid[(y+dy)*100+x+dx]; if(c&&c!=='.') return V.keys[c.charCodeAt(0)-97]} return null;
+function bodyChart(work,pick){ // the map to tap on, with the sets per muscle under it
+  const n=o=>o.ex.reduce((t,e)=>t+(e.n||0),0), min=o=>o.ex.reduce((t,e)=>t+(e.min||0),0), amt=o=>n(o)?plural(n(o),'set'):min(o)?`${fmt(min(o))} min`:'', ids=Object.keys(work), main=ids.filter(id=>work[id].role==='main').sort((a,b)=>n(work[b])-n(work[a])||min(work[b])-min(work[a])), rest=ids.filter(id=>work[id].role!=='main'), top=Math.max(1,...main.map(id=>n(work[id])||min(work[id])/10));
+  return `${bodyMap(work,pick,false,true)}
+    ${main.length?`<div class="mz-rows">${main.map(id=>`<button type="button" class="mz-row${pick===id?' on':''}" data-m="${id}"><b>${MUSCLES[id]}</b><i style="--w:${Math.round((n(work[id])||min(work[id])/10)/top*100)}%"></i><span>${amt(work[id])||'no reps yet'}</span></button>`).join('')}</div>`:''}
+    ${rest.length?`<div class="mz-also"><span>Also worked</span>${rest.map(id=>`<button type="button" class="${pick===id?'on':''}" data-m="${id}">${MUSCLES[id]}</button>`).join('')}</div>`:''}`;
 }
 function pickText(work,id){
   if(!id) return Object.keys(work).length?'Tap a muscle to see what worked it.':'';
@@ -2883,7 +2939,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{
 });
 const fabDisc=$('fab').firstElementChild;
 window.addEventListener('scroll',()=>{document.querySelector('.topbar').classList.toggle('scrolled',window.scrollY>4); if(!reduceMotion()) fabDisc.style.transform=`rotate(${(window.scrollY*.45).toFixed(1)}deg)`},{passive:true});
-function gotoDate(d){S.date=d; S.bodyView=S.bodyPick=null; if(S.editingFood) resetFoodForm(); render()}
+function gotoDate(d){S.date=d; S.bodyPick=null; if(S.editingFood) resetFoodForm(); render()}
 $('prevDay').onclick=()=>gotoDate(addDays(S.date,-1));
 $('nextDay').onclick=()=>{if(S.date<today()) gotoDate(addDays(S.date,1))};
 /* ---------- calendar: every day's progress at a glance ---------- */
@@ -3229,8 +3285,7 @@ $('trainLog').addEventListener('click',e=>{
 });
 $('bodyCard').addEventListener('click',e=>{
   const ask=e.target.closest('[data-mus]'); if(ask) return openMus(ask.dataset.mus);
-  const bv=e.target.closest('[data-bv]'); if(bv){S.bodyView=bv.dataset.bv; S.bodyPick=null; return renderBody()}
-  const m=e.target.closest('[data-m]'), fg=e.target.closest('.bmf'), id=m?m.dataset.m:fg?muscleAt(fg,e.clientX,e.clientY):null; if(!id&&!S.bodyPick) return;
+  const m=e.target.closest('[data-m]'), id=m?m.dataset.m:null; if(!id&&!S.bodyPick) return;
   S.bodyPick=id===S.bodyPick?null:id; renderBody();
 });
 $('finishCard').addEventListener('click',e=>{const b=e.target.closest('[data-finish]'); if(b) finishWorkout(b.dataset.finish==='view')});
@@ -4912,7 +4967,7 @@ const AVATAR_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 function renderAvatar(){
   const b=$('avatarBtn');
   const p=S.profile, set=p&&!p.skipped&&GOALS[p.goal], rim=set?`${GOALS[p.goal].tag} \u2022 ${wFmt(p.weightKg,p.units)} \u2022 `:'Fuel & Iron \u2022 ';
-  b.innerHTML=`<svg class="rim" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="59" fill="#2648C6"/><circle cx="60" cy="60" r="41.5" fill="none" stroke="#17181A" stroke-opacity=".25" stroke-width="2"/><path id="rimP" d="M60 13.5a46.5 46.5 0 1 1-.1 0" fill="none"/><text fill="#fff"><textPath href="#rimP" textLength="289" lengthAdjust="spacing">${esc((rim+rim).toUpperCase())}</textPath></text></svg>${S.avatar?`<img src="${S.avatar}" alt="">`:`<span class="av-ph"><i></i></span>`}<span class="av-edit">${ico('pencil')}</span>`;
+  b.innerHTML=`<svg class="rim" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="59" fill="#2648C6"/><circle cx="60" cy="60" r="41.5" fill="none" stroke="#17181A" stroke-opacity=".25" stroke-width="2"/><path id="rimP" d="M60 13.5a46.5 46.5 0 1 1-.1 0" fill="none"/><text fill="#fff"><textPath href="#rimP" textLength="289" lengthAdjust="spacing">${esc((rim+rim).toUpperCase())}</textPath></text></svg>${S.avatar?`<img src="${S.avatar}" alt="">`:`<span class="av-ph">${mug()||'<i></i>'}</span>`}<span class="av-edit">${ico('pencil')}</span>`;
   b.setAttribute('aria-label',S.avatar?'Change profile photo':'Add a profile photo');
 }
 $('avatarBtn').addEventListener('click',()=>{ if(!S.avatar) return $('avatarFile').click(); $('avPreview').src=S.avatar; $('avSheet').hidden=false; syncScrollLock() });
@@ -5037,7 +5092,7 @@ function renderReport(){
   const [head,sub]=!r.logged&&!r.trained?['Nothing logged',`A whole ${u} with no food and no training in the log. That's a fail.`]:GRADE_TEXT[r.grade];
   let body='', next='Next';
   if(page===0){
-    body=`<div class="rp-mid"><div class="rp-face">${S.avatar?`<img src="${S.avatar}" alt="">`:ico('trophy')}</div><p class="rp-over">${esc(repTitle())}</p><h2 id="repTitle">Your ${u} is in</h2><p class="rp-sub">${r.n<r.days.length?`Counting the ${plural(r.n,'day')} since you started. `:''}No sugar-coating. Ready?</p></div>`; next='Show me';
+    body=`<div class="rp-mid"><div class="rp-face">${S.avatar?`<img src="${S.avatar}" alt="">`:mug()||ico('trophy')}</div><p class="rp-over">${esc(repTitle())}</p><h2 id="repTitle">Your ${u} is in</h2><p class="rp-sub">${r.n<r.days.length?`Counting the ${plural(r.n,'day')} since you started. `:''}No sugar-coating. Ready?</p></div>`; next='Show me';
   } else if(page===1){
     const row=(ic,l,v,ok)=>`<div class="${ok?'ok':'bad'}">${ico(ic)}<span>${l}</span><b>${v}</b></div>`;
     body=`<div class="rp-mid"><div class="rp-grade" aria-label="Grade ${r.grade}">${good?'<i class="rays"></i>':''}<i class="rp-shock"></i><i class="rp-shock two"></i><b>${r.grade}</b>${good?'':'<svg class="rp-crack" viewBox="0 0 200 200" aria-hidden="true"><path d="M104 8l-10 34 16 18-22 30M190 92l-36 6-12 18-26-6M30 176l20-30 24-2 8-26M160 170l-22-22 2-18"/></svg>'}</div>
@@ -5333,7 +5388,7 @@ function cutOut(img){ // plain light background away, soft edges kept, trimmed t
   let x0=W,y0=H,x1=0,y1=0; for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(d[(y*W+x)*4+3]>60){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y} if(x1-x0<40||y1-y0<80) return null;
   const t=newCanvas(x1-x0+1,y1-y0+1); t.getContext('2d').drawImage(c,-x0,-y0); return t;
 }
-function buildOwn(src){ // src: the trimmed cut-out. Makes the front chart and the bar picture, each with its recoloured muscles
+function buildOwn(src){ // src: the trimmed cut-out. Makes the picture with the bar and its recoloured muscles
   const w=src.width||src.naturalWidth, h=src.height||src.naturalHeight;
   const layer=(W,H,sc,ox,oy)=>{const c=newCanvas(W,H), g=c.getContext('2d',{willReadFrequently:true}); g.imageSmoothingQuality='high'; g.drawImage(src,ox,oy,w*sc,h*sc);
     const im=g.getImageData(0,0,W,H).data, sx=w*sc/320, sy=h*sc/815, parts={};
@@ -5342,22 +5397,21 @@ function buildOwn(src){ // src: the trimmed cut-out. Makes the front chart and t
         const t=l<.62?l/.62:1, u=l<.62?0:Math.min(1,(l-.62)/.38)*.85; e[i]=8+t*40+u*170; e[i+1]=16+t*92+u*130; e[i+2]=60+t*195; e[i+3]=cov*on*im[i+3]/255; if(e[i+3]>40){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y; const s=x<ox+w*sc/2?L:R; s[0]+=x;s[1]+=y;s[2]++}}
       if(x1<=x0) continue; q.putImageData(o,0,0); const t=newCanvas(x1-x0+1,y1-y0+1); t.getContext('2d').drawImage(m,-x0,-y0); const at=s=>s[2]?[s[0]/s[2]/W,s[1]/s[2]/H]:null; parts[id]={x:x0/W,y:y0/H,w:t.width/W,h:t.height/H,l:at(L),r:at(R),src:t.toDataURL('image/png')}}
     return {c,g,parts,sx,sy}};
-  const FWx=600,FHx=1320,fs=Math.min(FHx*.93/h,FWx*.96/w),fox=(FWx-w*fs)/2,foy=(FHx-h*fs)/2, f=layer(FWx,FHx,fs,fox,foy);
-  const keys=Object.keys(f.parts), hc=newCanvas(100,220), hg=hc.getContext('2d',{willReadFrequently:true}); let grid=''; keys.forEach((id,i)=>{hg.fillStyle=`rgb(${i+1},0,0)`; OWN_MAP[id].forEach(s=>hg.fill(ownPoly(s,w*fs/320/6,h*fs/815/6,fox/6,foy/6)))}); const hd=hg.getImageData(0,0,100,220).data; for(let i=0;i<22000;i++) grid+=hd[i*4+3]>200&&hd[i*4]&&hd[i*4]<=keys.length?String.fromCharCode(96+hd[i*4]):'.';
   const HW=648,HH=739,hs=HH/(h*.606),b=layer(HW,HH,hs,(HW-w*hs)/2,h*hs*.034), fi=newCanvas(HW,HH), fg=fi.getContext('2d'); fg.save(); const clip=new Path2D(); OWN_FISTS.forEach(s=>clip.addPath(ownPoly(s,b.sx,b.sy,(HW-w*hs)/2,h*hs*.034))); fg.clip(clip); fg.drawImage(b.c,0,0); fg.restore();
-  return {front:{base:f.c.toDataURL('image/png'),parts:f.parts,keys,grid},hero:{base:b.c.toDataURL('image/png'),fists:fi.toDataURL('image/png'),parts:b.parts}};
+  const pc=newCanvas(w*Math.min(1,700/h),Math.min(h,700)); pc.getContext('2d').drawImage(src,0,0,pc.width,pc.height);
+  return {full:pc.toDataURL('image/png'),hero:{base:b.c.toDataURL('image/png'),fists:fi.toDataURL('image/png'),parts:b.parts}};
 }
 const blobImg=b=>new Promise((res,rej)=>{const u=URL.createObjectURL(b), i=new Image(); i.onload=()=>{URL.revokeObjectURL(u); res(i)}; i.onerror=()=>{URL.revokeObjectURL(u); rej(new Error('image'))}; i.src=u});
 async function loadOwn(){try{const b=await photoGet(OWN_KEY); if(b){OWN=buildOwn(await blobImg(b)); figChanged()}}catch(e){} renderOwnRow()}
-function figChanged(){$('summary')._h=null; renderSummary(); renderBody()}
-function renderOwnRow(){$('figInfo').textContent=OWN?'Your own picture':'Built-in figure'; $('figRemove').hidden=!OWN; $('figPrev').innerHTML=OWN?`<img src="${OWN.front.base}" alt="Your figure">`:''}
+function figChanged(){$('summary')._h=null; renderSummary(); renderTrainLog(); renderAvatar()}
+const mug=()=>OWN?`<img class="mug" src="${OWN.hero.base}" alt="">`:'';
+function renderOwnRow(){$('figInfo').textContent=OWN?'Your own picture':'Built-in fighter'; $('figRemove').hidden=!OWN; $('figPrev').innerHTML=OWN?`<img src="${OWN.full}" alt="Your mascot">`:''}
 $('figFile').addEventListener('change',async e=>{
   const file=e.target.files&&e.target.files[0]; e.target.value=''; if(!file) return; $('figMsg').textContent='Cutting it out…'; await new Promise(r=>setTimeout(r,30));
-  try{const c=cutOut(await blobImg(file)); if(!c||c.height<c.width*1.4) throw new Error('shape'); const b=await new Promise(r=>c.toBlob(r,'image/png')); await idbReq('readwrite',s=>s.put(b,OWN_KEY)); OWN=buildOwn(c); figChanged(); renderOwnRow(); $('figMsg').textContent=''; haptic('log'); toast('That\'s your figure now')}
+  try{const c=cutOut(await blobImg(file)); if(!c||c.height<c.width*1.4) throw new Error('shape'); const b=await new Promise(r=>c.toBlob(r,'image/png')); await idbReq('readwrite',s=>s.put(b,OWN_KEY)); OWN=buildOwn(c); figChanged(); renderOwnRow(); $('figMsg').textContent=''; haptic('log'); toast('That\'s your mascot now')}
   catch(err){$('figMsg').textContent=err&&err.message==='shape'?'That picture won\'t work. Use a full body standing upright, seen from the front, on a plain light background.':'That picture couldn\'t be used. Try another one.'}
 });
-$('figRemove').addEventListener('click',async()=>{const b=await photoGet(OWN_KEY).catch(()=>null), o=OWN; await photoDel(OWN_KEY).catch(()=>{}); OWN=null; figChanged(); renderOwnRow(); toast('Back to the built-in figure','Undo',async()=>{if(b) await idbReq('readwrite',s=>s.put(b,OWN_KEY)); OWN=o; figChanged(); renderOwnRow()})});
-const figOf=view=>view==='front'&&OWN?OWN.front:FIG&&FIG[view];
+$('figRemove').addEventListener('click',async()=>{const b=await photoGet(OWN_KEY).catch(()=>null), o=OWN; await photoDel(OWN_KEY).catch(()=>{}); OWN=null; figChanged(); renderOwnRow(); toast('Back to the built-in fighter','Undo',async()=>{if(b) await idbReq('readwrite',s=>s.put(b,OWN_KEY)); OWN=o; figChanged(); renderOwnRow()})});
 
 /* ---------- start ---------- */
 (async function start(){
@@ -5377,7 +5431,7 @@ const figOf=view=>view==='front'&&OWN?OWN.front:FIG&&FIG[view];
   hydrateIcons();
   render();
   loadOwn();
-  fetch('body.json').then(r=>r.json()).then(j=>{FIG=j; renderSummary(); renderBody()}).catch(()=>{}); // muscle cut-outs for the figure
+  fetch('body.json').then(r=>r.json()).then(j=>{FIG=j; renderSummary()}).catch(()=>{}); // muscle cut-outs for the figure
   setInterval(()=>{const s=$('summary'); if(S.tab==='food'&&!document.hidden&&window.scrollY<120&&document.documentElement.style.overflow!=='hidden') reps(s.querySelector('.scene'))},13000);
   setTimeout(()=>loadIndex().then(renderUsdaSettings).catch(()=>{}),1200); // have the food index ready before the first search
   renderSnap(); renderAiSettings(); renderUsdaSettings(); renderStorageInfo(); cleanPhotos();

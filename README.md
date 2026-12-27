@@ -21,6 +21,6 @@ Open the address above in Safari, tap **Share**, then **Add to Home Screen**.
 
 Edit the files and push. After changing app files, bump `VERSION` in `sw.js` so phones pick up the new version (it arrives the next time the app is opened).
 
-The figure (`idle.webp`, `curl.webp`, `squat.webp`, `parts.webp`, `body.json` and the app icon) is rendered from human-muscle-rig 1.2.0 © 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adapted from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/). Changes: the muscles were enlarged and given fibre detail, a face was shaped into the smooth head, and armour plates, a mask and ink outlines were added, and the figure was posed, lit and rendered to pictures.
+The figure (`idle.webp`, `curl.webp`, `body.json` and the app icon) is rendered from human-muscle-rig 1.2.0 © 2026 Robin Neubauer, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adapted from BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International (https://dbarchive.biosciencedbc.jp/en/bodyparts3d/). Changes: the muscles were enlarged and given fibre detail, a face was shaped into the smooth head, and armour plates, a mask and ink outlines were added, and the figure was posed, lit and rendered to pictures.
 
 A figure picture chosen in Goals is stored on the phone only and is never part of this repository.
