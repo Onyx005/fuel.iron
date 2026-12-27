@@ -11,7 +11,7 @@ A multi tracker app for your food and workouts. It installs on an iPhone as a ho
 
 ## Food data
 
-`foods-usda.json` is built from USDA FoodData Central (public domain): Foundation Foods (December 2025, lab analysed) and SR Legacy (April 2018, USDA reference data), about 7,800 foods with calories, protein, carbs, fat and fibre per 100 g plus household portion weights. Branded products and barcode lookups come from Open Food Facts (ODbL).
+`foods-usda.json` is built from USDA FoodData Central (public domain): Foundation Foods (December 2025, lab analysed) and SR Legacy (April 2018, USDA reference data), about 7,800 foods with calories, protein, carbs, fat and fibre per 100 g plus household portion weights. `foods-dishes.json` adds about 2,350 prepared dishes from the USDA survey foods database (FNDDS 2021-2023, public domain), plus Filipino dishes worked out from USDA ingredients. Branded products and barcode lookups come from Open Food Facts (ODbL).
 
 ## Install on iPhone
 
